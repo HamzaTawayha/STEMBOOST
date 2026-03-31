@@ -14,7 +14,7 @@ public class LearnerPathMatchingStrategy implements MatchingStrategy<Learner, Le
     @Override
     public List<LearningPath> findMatches(Learner learner, List<LearningPath> candidates) {
         return candidates.stream()
-                .sorted(Comparator.comparingDouble(path -> calculateCompatibilityScore(learner, path)).reversed())
+                .sorted(Comparator.comparingDouble((LearningPath path) -> calculateCompatibilityScore(learner, path)).reversed())
                 .limit(10)
                 .collect(Collectors.toList());
     }

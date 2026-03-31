@@ -18,7 +18,7 @@ public class LearnerMentorMatchingStrategy implements MatchingStrategy<Learner, 
         return candidates.stream()
                 .filter(mentor -> mentor.canMentor(learner))
                 .filter(mentor -> mentor.isAvailable(MAX_LEARNERS_PER_MENTOR))
-                .sorted(Comparator.comparingDouble(mentor -> calculateCompatibilityScore(learner, mentor)).reversed())
+                .sorted(Comparator.comparingDouble((Mentor mentor) -> calculateCompatibilityScore(learner, mentor)).reversed())
                 .collect(Collectors.toList());
     }
 

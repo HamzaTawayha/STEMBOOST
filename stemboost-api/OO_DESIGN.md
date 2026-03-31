@@ -316,7 +316,7 @@ public boolean isCompatibleWithOpportunity(Opportunity opportunity) {
 1. Create new class implementing `MatchingStrategy<T, U>`
 2. Annotate with `@Component`
 3. Inject into service
-4. No changes to existing code required ✅
+4. No changes to existing code required 
 
 ### **Adding New Entity Types**
 
@@ -324,13 +324,13 @@ public boolean isCompatibleWithOpportunity(Opportunity opportunity) {
 2. Create repository interface
 3. Create service interface + implementation
 4. Create controller
-5. Existing code unaffected ✅
+5. Existing code unaffected 
 
 ### **Adding New Business Rules**
 
 1. Add methods to domain models
 2. Update service layer if orchestration needed
-3. Encapsulation ensures changes are localized ✅
+3. Encapsulation ensures changes are localized 
 
 ## Best Practices Followed
 
