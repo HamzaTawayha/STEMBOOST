@@ -1,6 +1,6 @@
 # STEMBOOST
 
-An inclusive, personalized STEM training and mentorship platform designed to provide equitable access to STEM education and workforce readiness—especially for learners who are blind or have low vision.
+An inclusive, personalized STEM training and mentorship platform designed to provide equitable access to STEM education and workforce readiness, especially for learners who are blind or have low vision.
 
 ## Mission
 
