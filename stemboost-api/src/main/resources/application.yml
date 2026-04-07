@@ -1,7 +1,6 @@
 spring:
   application:
     name: stemboost-api
-  
   data:
     mongodb:
       uri: mongodb+srv://glenn:vyDW0OGgnbUNwfoY@stemboost.ulqkgtt.mongodb.net/?appName=stemboost
@@ -11,6 +10,12 @@ server:
   port: 8080
   servlet:
     context-path: /api
+
+logging:
+  level:
+    root: INFO
+    com.stemboost: DEBUG
+    org.springframework.web.servlet.handler.HandlerMappingIntrospector: INFO
 
 jwt:
   secret: c6a9e60379753aac4fdf4c8a63afd1ca36cccafe3024a4f9b6dde7715d98eb2a

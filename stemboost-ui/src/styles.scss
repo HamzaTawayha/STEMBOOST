@@ -1,8 +1,8 @@
 :root {
-  --primary-color: #667eea;
+  --primary-color: #4c63d2;
   --primary-dark: #5568d3;
   --primary-light: #7c8ef0;
-  --secondary-color: #764ba2;
+  --secondary-color: #5e3c99;
   --secondary-dark: #5f3d85;
   --secondary-light: #8d5bb8;
 
@@ -10,8 +10,8 @@
   --gradient-primary-hover: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
 
   --text-primary: #1a202c;
-  --text-secondary: #718096;
-  --text-tertiary: #a0aec0;
+  --text-secondary: #4a5568;
+  --text-tertiary: #718096;
   --text-inverse: #ffffff;
 
   --bg-primary: #ffffff;
@@ -21,9 +21,9 @@
   --border-color: #e2e8f0;
   --border-color-hover: #cbd5e0;
 
-  --error-color: #c53030;
-  --error-bg: #fff5f5;
-  --error-border: #feb2b2;
+  --error-color: #9b2c2c;
+  --error-bg: #fff0f0;
+  --error-border: #f56565;
 
   --success-color: #38a169;
   --success-bg: #f0fff4;

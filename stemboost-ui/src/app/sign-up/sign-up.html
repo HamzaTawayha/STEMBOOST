@@ -1,0 +1,63 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <h1 class="signup-header">Sign Up</h1>
+
+    <form class="signup-form" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="firstName">First Name</label>
+        <input
+          id="firstName"
+          type="text"
+          [value]="firstName()"
+          (input)="onFirstNameChange($event.target.value)"
+          placeholder="John"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">Last Name</label>
+        <input
+          id="lastName"
+          type="text"
+          [value]="lastName()"
+          (input)="onLastNameChange($event.target.value)"
+          placeholder="Doe"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          [value]="email()"
+          (input)="onEmailChange($event.target.value)"
+          placeholder="example@email.com"
+        />
+      </div>
+
+      <div class="form-group password-input-wrapper">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          [value]="password()"
+          (input)="onPasswordChange($event.target.value)"
+          placeholder="********"
+        />
+      </div>
+
+      <p class="error-message" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+
+      <button class="submit-button" type="submit" [disabled]="!isFormValid() || isLoading()">
+        <span *ngIf="!isLoading()">Sign Up</span>
+        <span *ngIf="isLoading()" class="spinner"></span>
+      </button>
+    </form>
+
+    <p class="login-text">
+      Already have an account? 
+      <a class="link" (click)="navigateToLogin()">Login</a>
+    </p>
+  </div>
+</div>
