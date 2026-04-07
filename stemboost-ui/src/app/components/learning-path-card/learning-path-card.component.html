@@ -1,0 +1,88 @@
+<article 
+  class="path-card"
+  [class.enrolled]="enrolled"
+  role="article"
+  [attr.aria-labelledby]="'path-title-' + path.id"
+  [attr.aria-describedby]="'path-desc-' + path.id"
+  tabindex="0"
+  (mouseenter)="onHover()"
+  (focus)="onHover()"
+  (click)="onClick()"
+  (keydown.enter)="onClick()"
+  (keydown.space)="onClick()">
+  
+  @if (enrolled) {
+    <div class="enrolled-badge" aria-label="You are enrolled in this path">
+      ✓ Enrolled
+    </div>
+  }
+
+  <h3 [id]="'path-title-' + path.id" class="path-title">
+    {{ path.title }}
+  </h3>
+  
+  <p 
+    [id]="'path-desc-' + path.id"
+    class="path-description" 
+    [attr.aria-label]="'Description: ' + path.description">
+    {{ path.description }}
+  </p>
+  
+  <div class="path-metadata">
+    <span 
+      class="difficulty-badge"
+      [ngClass]="getDifficultyClass()"
+      [attr.aria-label]="'Difficulty: ' + path.difficultyLevel">
+      {{ path.difficultyLevel }}
+    </span>
+    
+    <span 
+      class="duration"
+      [attr.aria-label]="'Duration: ' + path.estimatedDurationHours + ' hours'">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0zm7-3.25v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.75.75 0 0 1 7 8.25v-3.5a.75.75 0 0 1 1.5 0z"/>
+      </svg>
+      {{ path.estimatedDurationHours }}h
+    </span>
+  </div>
+
+  @if (path.skills && path.skills.length > 0) {
+    <div class="skills" [attr.aria-label]="'Skills: ' + path.skills.join(', ')">
+      <span class="skills-label">Skills:</span>
+      @for (skill of path.skills.slice(0, 3); track skill) {
+        <span class="skill-tag">{{ skill }}</span>
+      }
+      @if (path.skills.length > 3) {
+        <span class="skill-tag more">+{{ path.skills.length - 3 }}</span>
+      }
+    </div>
+  }
+
+  <div class="actions" role="group" aria-label="Learning path actions">
+    @if (!enrolled) {
+      <button 
+        class="btn-primary"
+        (click)="onEnroll($event)" 
+        [attr.aria-label]="'Enroll in ' + path.title">
+        Enroll
+      </button>
+    } @else {
+      <button 
+        class="btn-secondary"
+        (click)="onUnenroll($event)" 
+        [attr.aria-label]="'Unenroll from ' + path.title">
+        Unenroll
+      </button>
+    }
+    
+    <button 
+      class="btn-icon"
+      (click)="readAloud($event)" 
+      aria-label="Read path details aloud"
+      title="Read aloud">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M10 3.75a.75.75 0 0 0-1.264-.546L5.203 6H2.5A.75.75 0 0 0 1.75 6.75v6.5c0 .414.336.75.75.75h2.703l3.533 2.796A.75.75 0 0 0 10 16.25V3.75zM12.5 7.5a.75.75 0 0 1 1.5 0v5a.75.75 0 0 1-1.5 0v-5zm3.25-2a.75.75 0 0 1 .75.75v9a.75.75 0 0 1-1.5 0v-9a.75.75 0 0 1 .75-.75z"/>
+      </svg>
+    </button>
+  </div>
+</article>

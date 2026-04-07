@@ -1,6 +1,6 @@
 package com.stemboost.service.matching;
 
-import com.stemboost.model.Learner;
+import com.stemboost.model.User;
 import com.stemboost.model.Opportunity;
 import org.springframework.stereotype.Component;
 
@@ -9,10 +9,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class LearnerOpportunityMatchingStrategy implements MatchingStrategy<Learner, Opportunity> {
+public class LearnerOpportunityMatchingStrategy implements MatchingStrategy<User, Opportunity> {
 
     @Override
-    public List<Opportunity> findMatches(Learner learner, List<Opportunity> candidates) {
+    public List<Opportunity> findMatches(User learner, List<Opportunity> candidates) {
         return candidates.stream()
                 .filter(Opportunity::isActive)
                 .sorted(Comparator.comparingDouble((Opportunity opp) -> calculateCompatibilityScore(learner, opp)).reversed())
@@ -20,7 +20,7 @@ public class LearnerOpportunityMatchingStrategy implements MatchingStrategy<Lear
     }
 
     @Override
-    public double calculateCompatibilityScore(Learner learner, Opportunity opportunity) {
+    public double calculateCompatibilityScore(User learner, Opportunity opportunity) {
         double score = 0.0;
         
         if (learner.requiresAccessibilitySupport() && opportunity.isAccessibilitySupported()) {

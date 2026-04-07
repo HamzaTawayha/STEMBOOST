@@ -1,0 +1,163 @@
+<div class="accessibility-settings" role="main" aria-labelledby="settings-heading">
+  <h1 id="settings-heading">Accessibility Settings</h1>
+  <p class="intro">Customize your experience to meet your accessibility needs.</p>
+
+  <section class="setting-section" aria-labelledby="tts-heading">
+    <h2 id="tts-heading">Text-to-Speech</h2>
+    
+    <div class="setting">
+      <label class="checkbox-label">
+        <input 
+          type="checkbox" 
+          [checked]="settings().textToSpeech"
+          (change)="toggleTTS($event)"
+          aria-describedby="tts-help">
+        <span>Enable Text-to-Speech</span>
+      </label>
+      <p id="tts-help" class="help-text">
+        Automatically read content aloud when hovering or focusing on elements
+      </p>
+    </div>
+
+    @if (settings().textToSpeech) {
+      <div class="tts-controls">
+        <div class="setting">
+          <label for="speech-rate">
+            Speech Rate: {{ settings().speechRate.toFixed(1) }}x
+          </label>
+          <input 
+            id="speech-rate"
+            type="range" 
+            min="0.5" 
+            max="2" 
+            step="0.1"
+            [value]="settings().speechRate"
+            (input)="changeSpeechRate($event)"
+            aria-label="Adjust speech rate">
+          <div class="range-labels">
+            <span>Slower</span>
+            <span>Faster</span>
+          </div>
+        </div>
+
+        <div class="setting">
+          <label for="speech-pitch">
+            Speech Pitch: {{ settings().speechPitch.toFixed(1) }}
+          </label>
+          <input 
+            id="speech-pitch"
+            type="range" 
+            min="0.5" 
+            max="2" 
+            step="0.1"
+            [value]="settings().speechPitch"
+            (input)="changeSpeechPitch($event)"
+            aria-label="Adjust speech pitch">
+          <div class="range-labels">
+            <span>Lower</span>
+            <span>Higher</span>
+          </div>
+        </div>
+
+        <div class="setting">
+          <label for="speech-volume">
+            Volume: {{ (settings().speechVolume * 100).toFixed(0) }}%
+          </label>
+          <input 
+            id="speech-volume"
+            type="range" 
+            min="0" 
+            max="1" 
+            step="0.1"
+            [value]="settings().speechVolume"
+            (input)="changeSpeechVolume($event)"
+            aria-label="Adjust speech volume">
+          <div class="range-labels">
+            <span>Quiet</span>
+            <span>Loud</span>
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="setting-section" aria-labelledby="visual-heading">
+    <h2 id="visual-heading">Visual Settings</h2>
+    
+    <div class="setting">
+      <label class="checkbox-label">
+        <input 
+          type="checkbox" 
+          [checked]="settings().highContrast"
+          (change)="toggleHighContrast($event)"
+          aria-describedby="contrast-help">
+        <span>High Contrast Mode</span>
+      </label>
+      <p id="contrast-help" class="help-text">
+        Use high contrast colors for better visibility
+      </p>
+    </div>
+
+    <div class="setting">
+      <label for="font-size">Font Size</label>
+      <select 
+        id="font-size" 
+        [value]="settings().fontSize"
+        (change)="changeFontSize($event)"
+        aria-describedby="font-help">
+        <option value="normal">Normal</option>
+        <option value="large">Large</option>
+        <option value="extra-large">Extra Large</option>
+      </select>
+      <p id="font-help" class="help-text">
+        Adjust text size throughout the application
+      </p>
+    </div>
+  </section>
+
+  <section class="setting-section" aria-labelledby="motion-heading">
+    <h2 id="motion-heading">Motion & Animation</h2>
+    
+    <div class="setting">
+      <label class="checkbox-label">
+        <input 
+          type="checkbox" 
+          [checked]="settings().reducedMotion"
+          (change)="toggleReducedMotion($event)"
+          aria-describedby="motion-help">
+        <span>Reduce Motion</span>
+      </label>
+      <p id="motion-help" class="help-text">
+        Minimize animations and transitions
+      </p>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button 
+      class="btn-primary" 
+      (click)="saveToProfile()"
+      [disabled]="saving"
+      aria-label="Save accessibility settings to your profile">
+      {{ saving ? 'Saving...' : 'Save to Profile' }}
+    </button>
+    
+    <button 
+      class="btn-secondary" 
+      (click)="resetSettings()"
+      aria-label="Reset all settings to default">
+      Reset to Default
+    </button>
+  </div>
+
+  @if (saveMessage) {
+    <div 
+      class="save-message" 
+      [class.success]="saveMessage.includes('success')"
+      [class.error]="saveMessage.includes('Failed')"
+      role="alert"
+      aria-live="polite">
+      {{ saveMessage }}
+    </div>
+  }
+</div>

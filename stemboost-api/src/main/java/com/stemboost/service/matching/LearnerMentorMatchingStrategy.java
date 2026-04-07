@@ -1,6 +1,6 @@
 package com.stemboost.service.matching;
 
-import com.stemboost.model.Learner;
+import com.stemboost.model.User;
 import com.stemboost.model.Mentor;
 import org.springframework.stereotype.Component;
 
@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class LearnerMentorMatchingStrategy implements MatchingStrategy<Learner, Mentor> {
+public class LearnerMentorMatchingStrategy implements MatchingStrategy<User, Mentor> {
 
     private static final int MAX_LEARNERS_PER_MENTOR = 5;
 
     @Override
-    public List<Mentor> findMatches(Learner learner, List<Mentor> candidates) {
+    public List<Mentor> findMatches(User learner, List<Mentor> candidates) {
         return candidates.stream()
                 .filter(mentor -> mentor.canMentor())
                 .filter(mentor -> mentor.isAvailable(MAX_LEARNERS_PER_MENTOR))
@@ -23,7 +23,7 @@ public class LearnerMentorMatchingStrategy implements MatchingStrategy<Learner, 
     }
 
     @Override
-    public double calculateCompatibilityScore(Learner learner, Mentor mentor) {
+    public double calculateCompatibilityScore(User learner, Mentor mentor) {
         double score = 0.0;
         
         if (learner.requiresAccessibilitySupport() && mentor.isTrainedInAccessibility()) {

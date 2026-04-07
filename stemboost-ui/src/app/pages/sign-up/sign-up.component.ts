@@ -2,13 +2,14 @@ import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-sign-up',
+  standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './sign-up.html',
-  styleUrl: './sign-up.scss',
+  templateUrl: './sign-up.component.html',
+  styleUrl: './sign-up.component.scss',
 })
 export class SignUpComponent {
   firstName = signal('');
@@ -80,7 +81,7 @@ export class SignUpComponent {
       next: (response) => {
         console.log('Registration successful:', response);
         this.isLoading.set(false);
-        this.router.navigate(['/login']); 
+        this.router.navigate(['/paths']); 
       },
       error: (error) => {
         console.error('Registration error:', error);

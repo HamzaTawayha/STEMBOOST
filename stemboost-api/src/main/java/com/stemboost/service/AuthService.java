@@ -27,7 +27,7 @@ public class AuthService {
         user.setName(request.getName());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.addRole("ROLE_USER");
+        user.addRole("ROLE_LEARNER");
 
         user = userRepository.save(user);
 

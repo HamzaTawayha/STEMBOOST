@@ -1,0 +1,207 @@
+<div class="profile-page" role="main" aria-labelledby="page-heading">
+  <header class="page-header">
+    <h1 id="page-heading">My Profile</h1>
+  </header>
+
+  @if (loading) {
+    <div class="loading" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading your profile...</p>
+    </div>
+  }
+
+  @if (error) {
+    <div class="error" role="alert" aria-live="assertive">
+      <p>{{ error }}</p>
+      <button (click)="loadProfile()">Try Again</button>
+    </div>
+  }
+
+  @if (!loading && !error && user) {
+    <div class="tabs" role="tablist" aria-label="Profile sections">
+      <button 
+        role="tab"
+        [attr.aria-selected]="activeTab === 'info'"
+        [attr.aria-controls]="'info-panel'"
+        [class.active]="activeTab === 'info'"
+        (click)="switchTab('info')">
+        Profile Information
+      </button>
+      <button 
+        role="tab"
+        [attr.aria-selected]="activeTab === 'accessibility'"
+        [attr.aria-controls]="'accessibility-panel'"
+        [class.active]="activeTab === 'accessibility'"
+        (click)="switchTab('accessibility')">
+        Accessibility Settings
+      </button>
+    </div>
+
+    <div
+      id="info-panel"
+      role="tabpanel"
+      [attr.aria-labelledby]="'info-tab'"
+      [hidden]="activeTab !== 'info'">
+      
+      @if (!editing) {
+        <div class="profile-view">
+          <div class="profile-section">
+            <h2>Personal Information</h2>
+            
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Name</label>
+                <p>{{ user.name }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Email</label>
+                <p>{{ user.email }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Skill Level</label>
+                <p>{{ user.skillLevel || 'Not specified' }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Preferred Pacing</label>
+                <p>{{ user.preferredPacing || 'Not specified' }}</p>
+              </div>
+
+              <div class="info-item full-width">
+                <label>Learning Goals</label>
+                <p>{{ user.goals || 'No goals specified' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <h2>Learning Progress</h2>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value">{{ user.learningPathIds?.length || 0 }}</div>
+                <div class="stat-label">Enrolled Paths</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">{{ user.mentorIds?.length || 0 }}</div>
+                <div class="stat-label">Mentors</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">{{ user.opportunityIds?.length || 0 }}</div>
+                <div class="stat-label">Opportunities</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" (click)="startEditing()">
+              Edit Profile
+            </button>
+          </div>
+        </div>
+      } @else {
+        <form class="profile-edit" (ngSubmit)="saveProfile()">
+          <div class="profile-section">
+            <h2>Edit Personal Information</h2>
+            
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="name">Name *</label>
+                <input 
+                  id="name"
+                  type="text" 
+                  [(ngModel)]="editForm.name"
+                  name="name"
+                  required
+                  aria-required="true">
+              </div>
+
+              <div class="form-group">
+                <label for="email">Email *</label>
+                <input 
+                  id="email"
+                  type="email" 
+                  [(ngModel)]="editForm.email"
+                  name="email"
+                  required
+                  aria-required="true">
+              </div>
+
+              <div class="form-group">
+                <label for="skillLevel">Skill Level</label>
+                <select 
+                  id="skillLevel"
+                  [(ngModel)]="editForm.skillLevel"
+                  name="skillLevel">
+                  <option value="">Select skill level</option>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="preferredPacing">Preferred Pacing</label>
+                <select 
+                  id="preferredPacing"
+                  [(ngModel)]="editForm.preferredPacing"
+                  name="preferredPacing">
+                  <option value="">Select pacing</option>
+                  <option value="Self-paced">Self-paced</option>
+                  <option value="Structured">Structured</option>
+                  <option value="Flexible">Flexible</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="goals">Learning Goals</label>
+                <textarea 
+                  id="goals"
+                  [(ngModel)]="editForm.goals"
+                  name="goals"
+                  rows="4"
+                  placeholder="What do you want to achieve?"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button 
+              type="submit" 
+              class="btn-primary"
+              [disabled]="saving">
+              {{ saving ? 'Saving...' : 'Save Changes' }}
+            </button>
+            <button 
+              type="button" 
+              class="btn-secondary"
+              (click)="cancelEditing()"
+              [disabled]="saving">
+              Cancel
+            </button>
+          </div>
+
+          @if (saveMessage) {
+            <div 
+              class="save-message" 
+              [class.success]="saveMessage.includes('success')"
+              [class.error]="saveMessage.includes('Failed')"
+              role="alert"
+              aria-live="polite">
+              {{ saveMessage }}
+            </div>
+          }
+        </form>
+      }
+    </div>
+
+    <div
+      id="accessibility-panel"
+      role="tabpanel"
+      [attr.aria-labelledby]="'accessibility-tab'"
+      [hidden]="activeTab !== 'accessibility'">
+      <app-accessibility-settings></app-accessibility-settings>
+    </div>
+  }
+</div>

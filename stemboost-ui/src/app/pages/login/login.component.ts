@@ -1,11 +1,12 @@
 import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { Router, ActivatedRoute } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
+  standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
@@ -24,10 +25,15 @@ export class LoginComponent {
     return emailRegex.test(emailValue) && passwordValue.length >= 6;
   });
 
+  private returnUrl: string = '/paths';
+
   constructor(
     private router: Router,
-    private authService: AuthService
-  ) {}
+    private authService: AuthService,
+    private route: ActivatedRoute
+  ) {
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/paths';
+  }
 
   onEmailChange(value: string) {
     this.email.set(value);
@@ -59,6 +65,7 @@ export class LoginComponent {
       next: (response) => {
         console.log('Login successful:', response);
         this.isLoading.set(false);
+        this.router.navigateByUrl(this.returnUrl);
       },
       error: (error) => {
         console.error('Login error:', error);
@@ -70,5 +77,11 @@ export class LoginComponent {
   
   navigateToSignup() {
     this.router.navigate(['/sign-up']);
+  }
+
+  onForgotPassword() {
+    // TODO: Implement forgot password functionality
+    console.log('Forgot password clicked');
+    alert('Forgot password functionality coming soon!');
   }
 }

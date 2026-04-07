@@ -1,6 +1,6 @@
 package com.stemboost.service.matching;
 
-import com.stemboost.model.Learner;
+import com.stemboost.model.User;
 import com.stemboost.model.LearningPath;
 import org.springframework.stereotype.Component;
 
@@ -9,10 +9,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class LearnerPathMatchingStrategy implements MatchingStrategy<Learner, LearningPath> {
+public class LearnerPathMatchingStrategy implements MatchingStrategy<User, LearningPath> {
 
     @Override
-    public List<LearningPath> findMatches(Learner learner, List<LearningPath> candidates) {
+    public List<LearningPath> findMatches(User learner, List<LearningPath> candidates) {
         return candidates.stream()
                 .sorted(Comparator.comparingDouble((LearningPath path) -> calculateCompatibilityScore(learner, path)).reversed())
                 .limit(10)
@@ -20,7 +20,7 @@ public class LearnerPathMatchingStrategy implements MatchingStrategy<Learner, Le
     }
 
     @Override
-    public double calculateCompatibilityScore(Learner learner, LearningPath path) {
+    public double calculateCompatibilityScore(User learner, LearningPath path) {
         double score = 0.0;
         
         if (learner.getSkillLevel() != null && learner.getSkillLevel().equalsIgnoreCase(path.getDifficultyLevel())) {

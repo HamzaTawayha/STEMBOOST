@@ -9,7 +9,7 @@
           id="firstName"
           type="text"
           [value]="firstName()"
-          (input)="onFirstNameChange($event.target.value)"
+          (input)="onFirstNameChange($any($event.target).value)"
           placeholder="John"
         />
       </div>
@@ -20,7 +20,7 @@
           id="lastName"
           type="text"
           [value]="lastName()"
-          (input)="onLastNameChange($event.target.value)"
+          (input)="onLastNameChange($any($event.target).value)"
           placeholder="Doe"
         />
       </div>
@@ -31,7 +31,7 @@
           id="email"
           type="email"
           [value]="email()"
-          (input)="onEmailChange($event.target.value)"
+          (input)="onEmailChange($any($event.target).value)"
           placeholder="example@email.com"
         />
       </div>
@@ -42,7 +42,7 @@
           id="password"
           type="password"
           [value]="password()"
-          (input)="onPasswordChange($event.target.value)"
+          (input)="onPasswordChange($any($event.target).value)"
           placeholder="********"
         />
       </div>
@@ -57,7 +57,7 @@
 
     <p class="login-text">
       Already have an account? 
-      <a class="link" (click)="navigateToLogin()">Login</a>
+      <button type="button" class="link-button" (click)="navigateToLogin()">Login</button>
     </p>
   </div>
 </div>

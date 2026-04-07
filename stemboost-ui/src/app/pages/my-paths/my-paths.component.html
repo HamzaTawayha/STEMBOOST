@@ -1,0 +1,80 @@
+<div class="my-paths-page" role="main" aria-labelledby="page-heading">
+  <header class="page-header">
+    <h1 id="page-heading">My Learning Paths</h1>
+    <p class="subtitle">Continue your learning journey</p>
+  </header>
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="loading" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading your learning paths...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error) {
+    <div class="error" role="alert" aria-live="assertive">
+      <p>{{ error }}</p>
+      <button (click)="loadEnrolledPaths()">Try Again</button>
+    </div>
+  }
+
+  <!-- Paths Content -->
+  @if (!loading && !error) {
+    @if (enrolledPaths.length === 0) {
+      <!-- Empty State -->
+      <div class="empty-state" role="status">
+        <div class="empty-icon" aria-hidden="true">📚</div>
+        <h2>No Learning Paths Yet</h2>
+        <p>You haven't enrolled in any learning paths. Start your learning journey today!</p>
+        <button 
+          class="btn-primary"
+          (click)="browseAllPaths()"
+          aria-label="Browse all available learning paths">
+          Browse Learning Paths
+        </button>
+      </div>
+    } @else {
+      <!-- Enrolled Paths Grid -->
+      <section class="paths-section" aria-label="Your enrolled learning paths">
+        <div class="section-header">
+          <h2>Enrolled Paths ({{ enrolledPaths.length }})</h2>
+        </div>
+        
+        <div 
+          class="paths-grid" 
+          role="list"
+          [attr.aria-label]="'You are enrolled in ' + enrolledPaths.length + ' learning paths'">
+          @for (path of enrolledPaths; track path.id) {
+            <div role="listitem">
+              <app-learning-path-card
+                [path]="path"
+                [enrolled]="true"
+                (unenroll)="onUnenroll($event)"
+                (viewDetails)="onViewDetails($event)">
+              </app-learning-path-card>
+            </div>
+          }
+        </div>
+
+        <!-- Browse More -->
+        <div class="browse-more">
+          <button 
+            class="btn-secondary"
+            (click)="browseAllPaths()"
+            aria-label="Browse more learning paths">
+            + Explore More Learning Paths
+          </button>
+        </div>
+      </section>
+    }
+  }
+</div>
+
+<!-- Screen reader only content -->
+<div class="sr-only" aria-live="polite" aria-atomic="true">
+  @if (!loading && enrolledPaths.length > 0) {
+    <span>You are enrolled in {{ enrolledPaths.length }} learning {{ enrolledPaths.length === 1 ? 'path' : 'paths' }}</span>
+  }
+</div>
