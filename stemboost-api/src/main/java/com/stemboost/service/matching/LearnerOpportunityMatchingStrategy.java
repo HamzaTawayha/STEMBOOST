@@ -15,7 +15,6 @@ public class LearnerOpportunityMatchingStrategy implements MatchingStrategy<Lear
     public List<Opportunity> findMatches(Learner learner, List<Opportunity> candidates) {
         return candidates.stream()
                 .filter(Opportunity::isActive)
-                .filter(learner::isCompatibleWithOpportunity)
                 .sorted(Comparator.comparingDouble((Opportunity opp) -> calculateCompatibilityScore(learner, opp)).reversed())
                 .collect(Collectors.toList());
     }

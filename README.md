@@ -49,8 +49,6 @@ mvn spring-boot:run
 
 The API will be available at `http://localhost:8080/api`
 
-**H2 Database Console**: `http://localhost:8080/api/h2-console`
-
 #### 2. Start the Frontend UI
 
 In a separate terminal:
@@ -65,28 +63,6 @@ The application will be available at `http://localhost:4200/`
 
 The frontend automatically connects to the backend API via CORS-enabled endpoints.
 
-### Building for Production
-
-To build the project for production:
-
-```bash
-npm run build
-```
-
-The build artifacts will be stored in the `dist/` directory.
-
-
-## API Endpoints
-
-All endpoints are prefixed with `/api`:
-
-- **Learners**: `/api/learners` - Manage learner profiles and accessibility settings
-- **Mentors**: `/api/mentors` - Manage mentors and their specializations
-- **Learning Paths**: `/api/learning-paths` - STEM skill development paths
-- **Opportunities**: `/api/opportunities` - Jobs, internships, and training programs
-
-See `stemboost-api/README.md` for complete API documentation.
-
 ## Accessibility-First Features
 
 - **Screen Reader Support** - Full keyboard navigation and ARIA labels
@@ -96,19 +72,7 @@ See `stemboost-api/README.md` for complete API documentation.
 - **Trained Mentors** - Filter for accessibility-trained mentors
 - **Accessible Opportunities** - Filter work opportunities by accessibility support
 
-## Development Commands
-
-### Frontend (Angular)
-- `ng generate component component-name` - Generate a new component
-- `ng generate service service-name` - Generate a new service
-- `ng build` - Build for production
-
-### Backend (Spring Boot)
-- `mvn clean install` - Build the project
-- `mvn test` - Run tests
-- `mvn clean package` - Package for production
-
-## Learn More
+## Extra resources to help for developing
 
 - [Angular CLI Documentation](https://angular.dev/tools/cli)
 - [Spring Boot Documentation](https://spring.io/projects/spring-boot)

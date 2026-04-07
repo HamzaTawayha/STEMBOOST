@@ -1,53 +1,44 @@
 package com.stemboost.model;
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
-@Entity
-@Table(name = "opportunities")
+@Getter
+@Setter
 @NoArgsConstructor
+@EqualsAndHashCode(of = {"id", "title"})
+@ToString(of = {"id", "title", "type", "organization", "accessibilitySupported"})
+@Document(collection = "opportunities")
 public class Opportunity {
 
-    @Getter
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Setter(AccessLevel.NONE)
     private String title;
 
-    @Column(length = 2000)
     private String description;
-
-    @Enumerated(EnumType.STRING)
     private OpportunityType type;
-
     private String organization;
-
     private String location;
-
     private LocalDate startDate;
 
+    @Setter(AccessLevel.NONE)
     private LocalDate endDate;
 
     private Boolean accessibilitySupported;
-
-    @Column(length = 1000)
     private String accessibilityFeatures;
 
-    @ManyToMany(mappedBy = "opportunities")
-    private List<Learner> learners = new ArrayList<>();
+    @Setter(AccessLevel.NONE)
+    private List<Long> applicantIds = new ArrayList<>();
 
-    @ElementCollection
-    @CollectionTable(name = "opportunity_required_skills", joinColumns = @JoinColumn(name = "opportunity_id"))
-    @Column(name = "skill")
+    @Setter(AccessLevel.NONE)
     private List<String> requiredSkills = new ArrayList<>();
 
     public Opportunity(String title, String description, OpportunityType type, String organization) {
@@ -58,59 +49,11 @@ public class Opportunity {
         this.accessibilitySupported = false;
     }
 
-    public String getTitle() {
-        return title;
-    }
-
     public void setTitle(String title) {
         if (title == null || title.trim().isEmpty()) {
             throw new IllegalArgumentException("Title cannot be empty");
         }
         this.title = title.trim();
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public OpportunityType getType() {
-        return type;
-    }
-
-    public void setType(OpportunityType type) {
-        this.type = type;
-    }
-
-    public String getOrganization() {
-        return organization;
-    }
-
-    public void setOrganization(String organization) {
-        this.organization = organization;
-    }
-
-    public String getLocation() {
-        return location;
-    }
-
-    public void setLocation(String location) {
-        this.location = location;
-    }
-
-    public LocalDate getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
-    public LocalDate getEndDate() {
-        return endDate;
     }
 
     public void setEndDate(LocalDate endDate) {
@@ -124,34 +67,22 @@ public class Opportunity {
         return accessibilitySupported != null && accessibilitySupported;
     }
 
-    public void setAccessibilitySupported(Boolean accessibilitySupported) {
-        this.accessibilitySupported = accessibilitySupported;
-    }
-
-    public String getAccessibilityFeatures() {
-        return accessibilityFeatures;
-    }
-
-    public void setAccessibilityFeatures(String accessibilityFeatures) {
-        this.accessibilityFeatures = accessibilityFeatures;
-    }
-
-    public List<Learner> getApplicants() {
-        return Collections.unmodifiableList(learners);
+    public List<Long> getApplicantIds() {
+        return Collections.unmodifiableList(applicantIds);
     }
 
     public List<String> getRequiredSkills() {
         return Collections.unmodifiableList(requiredSkills);
     }
 
-    public void addApplicant(Learner learner) {
-        if (learner != null && !learners.contains(learner)) {
-            learners.add(learner);
+    public void addApplicant(Long learnerId) {
+        if (learnerId != null && !applicantIds.contains(learnerId)) {
+            applicantIds.add(learnerId);
         }
     }
 
-    public void removeApplicant(Learner learner) {
-        learners.remove(learner);
+    public void removeApplicant(Long learnerId) {
+        applicantIds.remove(learnerId);
     }
 
     public void addRequiredSkill(String skill) {
@@ -188,31 +119,7 @@ public class Opportunity {
     }
 
     public int getApplicantCount() {
-        return learners.size();
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Opportunity)) return false;
-        Opportunity that = (Opportunity) o;
-        return Objects.equals(id, that.id) && Objects.equals(title, that.title);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, title);
-    }
-
-    @Override
-    public String toString() {
-        return "Opportunity{" +
-                "id=" + id +
-                ", title='" + title + '\'' +
-                ", type=" + type +
-                ", organization='" + organization + '\'' +
-                ", accessibilitySupported=" + accessibilitySupported +
-                '}';
+        return applicantIds.size();
     }
 
     public enum OpportunityType {

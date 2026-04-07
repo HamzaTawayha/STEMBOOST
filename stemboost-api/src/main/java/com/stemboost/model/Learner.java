@@ -1,63 +1,45 @@
 package com.stemboost.model;
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
-@Entity
-@Table(name = "learners")
+@Getter
+@Setter
 @NoArgsConstructor
+@EqualsAndHashCode(of = {"id", "email"})
+@ToString(of = {"id", "name", "email", "skillLevel"})
+@Document(collection = "learners")
 public class Learner {
 
-    @Getter
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Setter(AccessLevel.NONE)
     private String name;
 
-    @Column(nullable = false, unique = true)
+    @Indexed(unique = true)
+    @Setter(AccessLevel.NONE)
     private String email;
 
     private String skillLevel;
-
     private String goals;
-
     private String preferredPacing;
-
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "accessibility_profile_id")
     private AccessibilityProfile accessibilityProfile;
 
-    @ManyToMany
-    @JoinTable(
-        name = "learner_learning_paths",
-        joinColumns = @JoinColumn(name = "learner_id"),
-        inverseJoinColumns = @JoinColumn(name = "learning_path_id")
-    )
-    private List<LearningPath> learningPaths = new ArrayList<>();
+    @Setter(AccessLevel.NONE)
+    private List<Long> learningPathIds = new ArrayList<>();
 
-    @ManyToMany
-    @JoinTable(
-        name = "learner_mentors",
-        joinColumns = @JoinColumn(name = "learner_id"),
-        inverseJoinColumns = @JoinColumn(name = "mentor_id")
-    )
-    private List<Mentor> mentors = new ArrayList<>();
+    @Setter(AccessLevel.NONE)
+    private List<Long> mentorIds = new ArrayList<>();
 
-    @ManyToMany
-    @JoinTable(
-        name = "learner_opportunities",
-        joinColumns = @JoinColumn(name = "learner_id"),
-        inverseJoinColumns = @JoinColumn(name = "opportunity_id")
-    )
-    private List<Opportunity> opportunities = new ArrayList<>();
+    @Setter(AccessLevel.NONE)
+    private List<Long> opportunityIds = new ArrayList<>();
 
     public Learner(String name, String email, String skillLevel, String goals, String preferredPacing) {
         this.setName(name);
@@ -67,19 +49,11 @@ public class Learner {
         this.preferredPacing = preferredPacing;
     }
 
-    public String getName() {
-        return name;
-    }
-
     public void setName(String name) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Name cannot be empty");
         }
         this.name = name.trim();
-    }
-
-    public String getEmail() {
-        return email;
     }
 
     public void setEmail(String email) {
@@ -89,132 +63,62 @@ public class Learner {
         this.email = email.toLowerCase();
     }
 
-    public String getSkillLevel() {
-        return skillLevel;
+    public List<Long> getLearningPathIds() {
+        return Collections.unmodifiableList(learningPathIds);
     }
 
-    public void setSkillLevel(String skillLevel) {
-        this.skillLevel = skillLevel;
+    public List<Long> getMentorIds() {
+        return Collections.unmodifiableList(mentorIds);
     }
 
-    public String getGoals() {
-        return goals;
+    public List<Long> getOpportunityIds() {
+        return Collections.unmodifiableList(opportunityIds);
     }
 
-    public void setGoals(String goals) {
-        this.goals = goals;
-    }
-
-    public String getPreferredPacing() {
-        return preferredPacing;
-    }
-
-    public void setPreferredPacing(String preferredPacing) {
-        this.preferredPacing = preferredPacing;
-    }
-
-    public AccessibilityProfile getAccessibilityProfile() {
-        return accessibilityProfile;
-    }
-
-    public void setAccessibilityProfile(AccessibilityProfile accessibilityProfile) {
-        this.accessibilityProfile = accessibilityProfile;
-    }
-
-    public List<LearningPath> getLearningPaths() {
-        return Collections.unmodifiableList(learningPaths);
-    }
-
-    public List<Mentor> getMentors() {
-        return Collections.unmodifiableList(mentors);
-    }
-
-    public List<Opportunity> getOpportunities() {
-        return Collections.unmodifiableList(opportunities);
-    }
-
-    public void enrollInLearningPath(LearningPath learningPath) {
-        if (learningPath == null) {
-            throw new IllegalArgumentException("Learning path cannot be null");
+    public void enrollInLearningPath(Long learningPathId) {
+        if (learningPathId == null) {
+            throw new IllegalArgumentException("Learning path ID cannot be null");
         }
-        if (!learningPaths.contains(learningPath)) {
-            learningPaths.add(learningPath);
-            learningPath.addLearner(this);
+        if (!learningPathIds.contains(learningPathId)) {
+            learningPathIds.add(learningPathId);
         }
     }
 
-    public void unenrollFromLearningPath(LearningPath learningPath) {
-        if (learningPath != null && learningPaths.contains(learningPath)) {
-            learningPaths.remove(learningPath);
-            learningPath.removeLearner(this);
+    public void unenrollFromLearningPath(Long learningPathId) {
+        learningPathIds.remove(learningPathId);
+    }
+
+    public void assignMentor(final Long mentorId) {
+        if (mentorId == null) {
+            throw new IllegalArgumentException("Mentor ID cannot be null or empty");
+        }
+        if (!mentorIds.contains(mentorId)) {
+            mentorIds.add(mentorId);
         }
     }
 
-    public void assignMentor(Mentor mentor) {
-        if (mentor == null) {
-            throw new IllegalArgumentException("Mentor cannot be null");
+    public void removeMentor(Long mentorId) {
+        mentorIds.remove(mentorId);
+    }
+
+    public void applyForOpportunity(Long opportunityId) {
+        if (opportunityId == null) {
+            throw new IllegalArgumentException("Opportunity ID cannot be null");
         }
-        if (!mentors.contains(mentor)) {
-            mentors.add(mentor);
-            mentor.addLearner(this);
+        if (!opportunityIds.contains(opportunityId)) {
+            opportunityIds.add(opportunityId);
         }
     }
 
-    public void removeMentor(Mentor mentor) {
-        if (mentor != null && mentors.contains(mentor)) {
-            mentors.remove(mentor);
-            mentor.removeLearner(this);
-        }
-    }
-
-    public void applyForOpportunity(Opportunity opportunity) {
-        if (opportunity == null) {
-            throw new IllegalArgumentException("Opportunity cannot be null");
-        }
-        if (!opportunities.contains(opportunity)) {
-            opportunities.add(opportunity);
-            opportunity.addApplicant(this);
-        }
-    }
-
-    public void withdrawFromOpportunity(Opportunity opportunity) {
-        if (opportunity != null && opportunities.contains(opportunity)) {
-            opportunities.remove(opportunity);
-            opportunity.removeApplicant(this);
-        }
+    public void withdrawFromOpportunity(Long opportunityId) {
+        opportunityIds.remove(opportunityId);
     }
 
     public boolean requiresAccessibilitySupport() {
         return accessibilityProfile != null && accessibilityProfile.hasAnyRequirements();
     }
 
-    public boolean isCompatibleWithOpportunity(Opportunity opportunity) {
-        if (requiresAccessibilitySupport() && !opportunity.isAccessibilitySupported()) {
-            return false;
-        }
-        return true;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Learner)) return false;
-        Learner learner = (Learner) o;
-        return Objects.equals(id, learner.id) && Objects.equals(email, learner.email);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, email);
-    }
-
-    @Override
-    public String toString() {
-        return "Learner{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", email='" + email + '\'' +
-                ", skillLevel='" + skillLevel + '\'' +
-                '}';
+    public boolean isCompatibleWithOpportunity(boolean opportunityAccessibilitySupported) {
+        return !requiresAccessibilitySupport() || opportunityAccessibilitySupported;
     }
 }

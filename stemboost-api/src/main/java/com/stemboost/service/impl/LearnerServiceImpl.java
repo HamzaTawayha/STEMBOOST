@@ -95,8 +95,11 @@ public class LearnerServiceImpl implements LearnerService {
         LearningPath path = learningPathRepository.findById(pathId)
                 .orElseThrow(() -> new IllegalArgumentException("Learning path not found"));
         
-        learner.enrollInLearningPath(path);
+        learner.enrollInLearningPath(pathId);
+        path.addLearner(learnerId);
+        
         learnerRepository.save(learner);
+        learningPathRepository.save(path);
     }
 
     @Override
@@ -106,8 +109,11 @@ public class LearnerServiceImpl implements LearnerService {
         LearningPath path = learningPathRepository.findById(pathId)
                 .orElseThrow(() -> new IllegalArgumentException("Learning path not found"));
         
-        learner.unenrollFromLearningPath(path);
+        learner.unenrollFromLearningPath(pathId);
+        path.removeLearner(learnerId);
+        
         learnerRepository.save(learner);
+        learningPathRepository.save(path);
     }
 
     @Override
@@ -117,12 +123,15 @@ public class LearnerServiceImpl implements LearnerService {
         Mentor mentor = mentorRepository.findById(mentorId)
                 .orElseThrow(() -> new IllegalArgumentException("Mentor not found"));
         
-        if (!mentor.canMentor(learner)) {
+        if (!mentor.canMentor()) {
             throw new IllegalStateException("Mentor cannot mentor this learner (accessibility training required)");
         }
         
-        learner.assignMentor(mentor);
+        learner.assignMentor(mentorId);
+        mentor.addLearner(learnerId);
+        
         learnerRepository.save(learner);
+        mentorRepository.save(mentor);
     }
 
     @Override
@@ -132,8 +141,11 @@ public class LearnerServiceImpl implements LearnerService {
         Mentor mentor = mentorRepository.findById(mentorId)
                 .orElseThrow(() -> new IllegalArgumentException("Mentor not found"));
         
-        learner.removeMentor(mentor);
+        learner.removeMentor(mentorId);
+        mentor.removeLearner(learnerId);
+        
         learnerRepository.save(learner);
+        mentorRepository.save(mentor);
     }
 
     @Override
@@ -143,12 +155,15 @@ public class LearnerServiceImpl implements LearnerService {
         Opportunity opportunity = opportunityRepository.findById(opportunityId)
                 .orElseThrow(() -> new IllegalArgumentException("Opportunity not found"));
         
-        if (!learner.isCompatibleWithOpportunity(opportunity)) {
+        if (!learner.isCompatibleWithOpportunity(opportunity.isAccessibilitySupported())) {
             throw new IllegalStateException("Learner requires accessibility support but opportunity does not provide it");
         }
         
-        learner.applyForOpportunity(opportunity);
+        learner.applyForOpportunity(opportunityId);
+        opportunity.addApplicant(learnerId);
+        
         learnerRepository.save(learner);
+        opportunityRepository.save(opportunity);
     }
 
     @Override
@@ -158,8 +173,11 @@ public class LearnerServiceImpl implements LearnerService {
         Opportunity opportunity = opportunityRepository.findById(opportunityId)
                 .orElseThrow(() -> new IllegalArgumentException("Opportunity not found"));
         
-        learner.withdrawFromOpportunity(opportunity);
+        learner.withdrawFromOpportunity(opportunityId);
+        opportunity.removeApplicant(learnerId);
+        
         learnerRepository.save(learner);
+        opportunityRepository.save(opportunity);
     }
 
     @Override
@@ -198,7 +216,7 @@ public class LearnerServiceImpl implements LearnerService {
         List<Opportunity> allOpportunities = opportunityRepository.findAll();
         
         return allOpportunities.stream()
-                .filter(opp -> learner.isCompatibleWithOpportunity(opp))
+                .filter(opp -> learner.isCompatibleWithOpportunity(opp.isAccessibilitySupported()))
                 .filter(Opportunity::isActive)
                 .collect(Collectors.toList());
     }

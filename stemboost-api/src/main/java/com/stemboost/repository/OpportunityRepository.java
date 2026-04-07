@@ -1,12 +1,12 @@
 package com.stemboost.repository;
 
 import com.stemboost.model.Opportunity;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface OpportunityRepository extends JpaRepository<Opportunity, Long> {
+public interface OpportunityRepository extends MongoRepository<Opportunity, Long> {
     List<Opportunity> findByAccessibilitySupportedTrue();
     List<Opportunity> findByType(Opportunity.OpportunityType type);
 }

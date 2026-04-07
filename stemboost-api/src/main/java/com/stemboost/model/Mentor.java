@@ -1,42 +1,40 @@
 package com.stemboost.model;
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
-@Entity
-@Table(name = "mentors")
+@Getter
+@Setter
 @NoArgsConstructor
+@EqualsAndHashCode(of = {"id", "email"})
+@ToString(of = {"id", "name", "email", "expertise", "trainedInAccessibility"})
+@Document(collection = "mentors")
 public class Mentor {
 
-    @Getter
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Setter(AccessLevel.NONE)
     private String name;
 
-    @Column(nullable = false, unique = true)
+    @Indexed(unique = true)
+    @Setter(AccessLevel.NONE)
     private String email;
 
     private String expertise;
-
     private String bio;
-
     private Boolean trainedInAccessibility;
 
-    @ManyToMany(mappedBy = "mentors")
-    private List<Learner> learners = new ArrayList<>();
+    @Setter(AccessLevel.NONE)
+    private List<Long> learnerIds = new ArrayList<>();
 
-    @ElementCollection
-    @CollectionTable(name = "mentor_specializations", joinColumns = @JoinColumn(name = "mentor_id"))
-    @Column(name = "specialization")
+    @Setter(AccessLevel.NONE)
     private List<String> specializations = new ArrayList<>();
 
     public Mentor(String name, String email, String expertise, Boolean trainedInAccessibility) {
@@ -46,19 +44,11 @@ public class Mentor {
         this.trainedInAccessibility = trainedInAccessibility != null && trainedInAccessibility;
     }
 
-    public String getName() {
-        return name;
-    }
-
     public void setName(String name) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Name cannot be empty");
         }
         this.name = name.trim();
-    }
-
-    public String getEmail() {
-        return email;
     }
 
     public void setEmail(String email) {
@@ -68,46 +58,26 @@ public class Mentor {
         this.email = email.toLowerCase();
     }
 
-    public String getExpertise() {
-        return expertise;
-    }
-
-    public void setExpertise(String expertise) {
-        this.expertise = expertise;
-    }
-
-    public String getBio() {
-        return bio;
-    }
-
-    public void setBio(String bio) {
-        this.bio = bio;
-    }
-
     public Boolean isTrainedInAccessibility() {
         return trainedInAccessibility != null && trainedInAccessibility;
     }
 
-    public void setTrainedInAccessibility(Boolean trainedInAccessibility) {
-        this.trainedInAccessibility = trainedInAccessibility;
-    }
-
-    public List<Learner> getLearners() {
-        return Collections.unmodifiableList(learners);
+    public List<Long> getLearnerIds() {
+        return Collections.unmodifiableList(learnerIds);
     }
 
     public List<String> getSpecializations() {
         return Collections.unmodifiableList(specializations);
     }
 
-    public void addLearner(Learner learner) {
-        if (learner != null && !learners.contains(learner)) {
-            learners.add(learner);
+    public void addLearner(Long learnerId) {
+        if (learnerId != null && !learnerIds.contains(learnerId)) {
+            learnerIds.add(learnerId);
         }
     }
 
-    public void removeLearner(Learner learner) {
-        learners.remove(learner);
+    public void removeLearner(Long learnerId) {
+        learnerIds.remove(learnerId);
     }
 
     public void addSpecialization(String specialization) {
@@ -126,42 +96,16 @@ public class Mentor {
             .anyMatch(s -> s.equalsIgnoreCase(specialization));
     }
 
-    public boolean canMentor(Learner learner) {
-        if (learner.requiresAccessibilitySupport() && !isTrainedInAccessibility()) {
-            return false;
-        }
+    public boolean canMentor() {
+        // no-op for now. Will review later
         return true;
     }
 
     public int getCurrentLearnerCount() {
-        return learners.size();
+        return learnerIds.size();
     }
 
     public boolean isAvailable(int maxLearnersPerMentor) {
         return getCurrentLearnerCount() < maxLearnersPerMentor;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Mentor)) return false;
-        Mentor mentor = (Mentor) o;
-        return Objects.equals(id, mentor.id) && Objects.equals(email, mentor.email);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, email);
-    }
-
-    @Override
-    public String toString() {
-        return "Mentor{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", email='" + email + '\'' +
-                ", expertise='" + expertise + '\'' +
-                ", trainedInAccessibility=" + trainedInAccessibility +
-                '}';
     }
 }

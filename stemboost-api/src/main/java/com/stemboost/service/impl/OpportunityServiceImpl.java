@@ -30,7 +30,7 @@ public class OpportunityServiceImpl implements OpportunityService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Opportunity> getOpportunityById(Long id) {
+    public Optional<Opportunity> getOpportunityById(final Long id) {
         return opportunityRepository.findById(id);
     }
 
