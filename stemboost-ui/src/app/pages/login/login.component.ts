@@ -25,7 +25,7 @@ export class LoginComponent {
     return emailRegex.test(emailValue) && passwordValue.length >= 6;
   });
 
-  private returnUrl: string = '/paths';
+  private returnUrl: string = '/my-paths';
 
   constructor(
     private router: Router,

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -6,6 +6,16 @@ import { AccessibilitySettingsComponent } from '../../components/accessibility-s
 import { UserService } from '../../services/user.service';
 import { AuthService, User } from '../../services/auth.service';
 import { TextToSpeechService } from '../../services/text-to-speech.service';
+import { take, timer } from 'rxjs';
+
+interface EditForm {
+  name: string;
+  email: string;
+  skillLevel: string;
+  goals: string;
+  preferredPacing: string;
+}
+type tabs = 'info' | 'accessibility';
 
 @Component({
   selector: 'app-profile',
@@ -15,28 +25,28 @@ import { TextToSpeechService } from '../../services/text-to-speech.service';
   styleUrls: ['./profile.component.scss']
 })
 export class ProfileComponent implements OnInit {
-  user: User | null = null;
-  loading = true;
-  error = '';
-  activeTab: 'info' | 'accessibility' = 'info';
-  
-  editing = false;
-  editForm = {
+  user = signal<User | null>(null);
+  readonly loading = signal(false);
+  readonly error = signal('');
+  readonly activeTab = signal<tabs>('info');
+
+  readonly editing = signal(false);
+  readonly editForm = signal<EditForm>({
     name: '',
     email: '',
     skillLevel: '',
     goals: '',
     preferredPacing: ''
-  };
-  saving = false;
-  saveMessage = '';
+  });
+  readonly saving = signal(false);
+  readonly saveMessage = signal('');
 
   constructor(
     private userService: UserService,
     private authService: AuthService,
     private tts: TextToSpeechService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadProfile();
@@ -54,71 +64,72 @@ export class ProfileComponent implements OnInit {
       return;
     }
 
-    this.loading = true;
+    this.loading.set(true);
     this.userService.getUserById(currentUser.id).subscribe({
       next: (userData) => {
-        this.user = userData;
+        this.user.set(userData);
         this.initEditForm();
-        this.loading = false;
       },
       error: (err) => {
-        this.error = 'Failed to load profile';
-        this.loading = false;
+        this.error.set('Failed to load profile');
         console.error('Error loading profile:', err);
-      }
+      },
+      complete: () => this.loading.set(false)
     });
   }
 
   initEditForm(): void {
-    if (this.user) {
-      this.editForm = {
-        name: this.user.name || '',
-        email: this.user.email || '',
-        skillLevel: this.user.skillLevel || '',
-        goals: this.user.goals || '',
-        preferredPacing: this.user.preferredPacing || ''
-      };
+    const u = this.user();
+    if (!u) return;
+    const newForm: EditForm = {
+      name: u.name || '',
+      email: u.email || '',
+      skillLevel: u.skillLevel || '',
+      goals: u.goals || '',
+      preferredPacing: u.preferredPacing || ''
     }
+    this.editForm.set(newForm);
   }
 
   switchTab(tab: 'info' | 'accessibility'): void {
-    this.activeTab = tab;
+    this.activeTab.set(tab);
     const tabName = tab === 'info' ? 'Profile Information' : 'Accessibility Settings';
     this.tts.speak(`Switched to ${tabName} tab`, true);
   }
 
   startEditing(): void {
-    this.editing = true;
+    this.editing.set(true);
     this.initEditForm();
     this.tts.speak('Edit mode enabled', true);
   }
 
   cancelEditing(): void {
-    this.editing = false;
+    this.editing.set(false);
     this.initEditForm();
-    this.saveMessage = '';
+    this.saveMessage.set('');
     this.tts.speak('Edit cancelled', true);
   }
 
   saveProfile(): void {
-    if (!this.user?.id) return;
+    const id = this.user()?.id;
+    if (!id) return;
 
-    this.saving = true;
-    this.userService.updateUser(this.user.id, this.editForm).subscribe({
+    this.saving.set(true);
+    this.userService.updateUser(id, this.editForm()).subscribe({
       next: (updatedUser) => {
-        this.user = updatedUser;
-        this.editing = false;
-        this.saving = false;
-        this.saveMessage = 'Profile updated successfully!';
+        this.user.set(updatedUser);
+        this.saveMessage.set('Profile updated successfully!');
         this.tts.speak('Profile updated successfully', true);
-        setTimeout(() => this.saveMessage = '', 3000);
       },
       error: (err) => {
-        this.saving = false;
-        this.saveMessage = 'Failed to update profile';
+        this.saveMessage.set('Failed to update profile');
         this.tts.speak('Failed to update profile', true);
         console.error('Error updating profile:', err);
-        setTimeout(() => this.saveMessage = '', 3000);
+      },
+      complete: () => {
+        timer(3000).pipe(take(1)).subscribe(() => this.saveMessage.set(''));
+        this.editing.set(false);
+        this.saving.set(false);
       }
     });
   }

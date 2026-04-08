@@ -3,35 +3,36 @@
     <h1 id="page-heading">My Profile</h1>
   </header>
 
-  @if (loading) {
+  @if (loading()) {
     <div class="loading" role="status" aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
       <p>Loading your profile...</p>
     </div>
   }
 
-  @if (error) {
+  @if (error()) {
     <div class="error" role="alert" aria-live="assertive">
-      <p>{{ error }}</p>
+      <p>{{ error() }}</p>
       <button (click)="loadProfile()">Try Again</button>
     </div>
   }
 
-  @if (!loading && !error && user) {
+  @if (!loading() && !error() && user()) {
+
     <div class="tabs" role="tablist" aria-label="Profile sections">
       <button 
         role="tab"
-        [attr.aria-selected]="activeTab === 'info'"
+        [attr.aria-selected]="activeTab() === 'info'"
         [attr.aria-controls]="'info-panel'"
-        [class.active]="activeTab === 'info'"
+        [class.active]="activeTab() === 'info'"
         (click)="switchTab('info')">
         Profile Information
       </button>
       <button 
         role="tab"
-        [attr.aria-selected]="activeTab === 'accessibility'"
+        [attr.aria-selected]="activeTab() === 'accessibility'"
         [attr.aria-controls]="'accessibility-panel'"
-        [class.active]="activeTab === 'accessibility'"
+        [class.active]="activeTab() === 'accessibility'"
         (click)="switchTab('accessibility')">
         Accessibility Settings
       </button>
@@ -41,37 +42,32 @@
       id="info-panel"
       role="tabpanel"
       [attr.aria-labelledby]="'info-tab'"
-      [hidden]="activeTab !== 'info'">
-      
-      @if (!editing) {
+      [hidden]="activeTab() !== 'info'">
+
+      @if (!editing()) {
         <div class="profile-view">
           <div class="profile-section">
             <h2>Personal Information</h2>
-            
             <div class="info-grid">
               <div class="info-item">
                 <label>Name</label>
-                <p>{{ user.name }}</p>
+                <p>{{ user()!.name }}</p>
               </div>
-
               <div class="info-item">
                 <label>Email</label>
-                <p>{{ user.email }}</p>
+                <p>{{ user()!.email }}</p>
               </div>
-
               <div class="info-item">
                 <label>Skill Level</label>
-                <p>{{ user.skillLevel || 'Not specified' }}</p>
+                <p>{{ user()!.skillLevel || 'Not specified' }}</p>
               </div>
-
               <div class="info-item">
                 <label>Preferred Pacing</label>
-                <p>{{ user.preferredPacing || 'Not specified' }}</p>
+                <p>{{ user()!.preferredPacing || 'Not specified' }}</p>
               </div>
-
               <div class="info-item full-width">
                 <label>Learning Goals</label>
-                <p>{{ user.goals || 'No goals specified' }}</p>
+                <p>{{ user()!.goals || 'No goals specified' }}</p>
               </div>
             </div>
           </div>
@@ -80,15 +76,15 @@
             <h2>Learning Progress</h2>
             <div class="stats-grid">
               <div class="stat-card">
-                <div class="stat-value">{{ user.learningPathIds?.length || 0 }}</div>
+                <div class="stat-value">{{ user()!.learningPathIds?.length || 0 }}</div>
                 <div class="stat-label">Enrolled Paths</div>
               </div>
               <div class="stat-card">
-                <div class="stat-value">{{ user.mentorIds?.length || 0 }}</div>
+                <div class="stat-value">{{ user()!.mentorIds?.length || 0 }}</div>
                 <div class="stat-label">Mentors</div>
               </div>
               <div class="stat-card">
-                <div class="stat-value">{{ user.opportunityIds?.length || 0 }}</div>
+                <div class="stat-value">{{ user()!.opportunityIds?.length || 0 }}</div>
                 <div class="stat-label">Opportunities</div>
               </div>
             </div>
@@ -104,15 +100,15 @@
         <form class="profile-edit" (ngSubmit)="saveProfile()">
           <div class="profile-section">
             <h2>Edit Personal Information</h2>
-            
             <div class="form-grid">
+
               <div class="form-group">
                 <label for="name">Name *</label>
                 <input 
                   id="name"
                   type="text" 
-                  [(ngModel)]="editForm.name"
-                  name="name"
+                  [value]="editForm().name"
+                  (input)="editForm.set({ ...editForm(), name: $any($event.target).value })"
                   required
                   aria-required="true">
               </div>
@@ -122,8 +118,8 @@
                 <input 
                   id="email"
                   type="email" 
-                  [(ngModel)]="editForm.email"
-                  name="email"
+                  [value]="editForm().email"
+                  (input)="editForm.set({ ...editForm(), email: $any($event.target).value })"
                   required
                   aria-required="true">
               </div>
@@ -132,8 +128,8 @@
                 <label for="skillLevel">Skill Level</label>
                 <select 
                   id="skillLevel"
-                  [(ngModel)]="editForm.skillLevel"
-                  name="skillLevel">
+                  [value]="editForm().skillLevel"
+                  (change)="editForm.set({ ...editForm(), skillLevel: $any($event.target).value })">
                   <option value="">Select skill level</option>
                   <option value="Beginner">Beginner</option>
                   <option value="Intermediate">Intermediate</option>
@@ -145,8 +141,8 @@
                 <label for="preferredPacing">Preferred Pacing</label>
                 <select 
                   id="preferredPacing"
-                  [(ngModel)]="editForm.preferredPacing"
-                  name="preferredPacing">
+                  [value]="editForm().preferredPacing"
+                  (change)="editForm.set({ ...editForm(), preferredPacing: $any($event.target).value })">
                   <option value="">Select pacing</option>
                   <option value="Self-paced">Self-paced</option>
                   <option value="Structured">Structured</option>
@@ -156,10 +152,10 @@
 
               <div class="form-group full-width">
                 <label for="goals">Learning Goals</label>
-                <textarea 
+                <textarea
                   id="goals"
-                  [(ngModel)]="editForm.goals"
-                  name="goals"
+                  [value]="editForm().goals"
+                  (input)="editForm.set({ ...editForm(), goals: $any($event.target).value })"
                   rows="4"
                   placeholder="What do you want to achieve?"></textarea>
               </div>
@@ -170,37 +166,36 @@
             <button 
               type="submit" 
               class="btn-primary"
-              [disabled]="saving">
-              {{ saving ? 'Saving...' : 'Save Changes' }}
+              [disabled]="saving()">
+              {{ saving() ? 'Saving...' : 'Save Changes' }}
             </button>
             <button 
               type="button" 
               class="btn-secondary"
               (click)="cancelEditing()"
-              [disabled]="saving">
+              [disabled]="saving()">
               Cancel
             </button>
           </div>
 
-          @if (saveMessage) {
+          @if (saveMessage()) {
             <div 
               class="save-message" 
-              [class.success]="saveMessage.includes('success')"
-              [class.error]="saveMessage.includes('Failed')"
+              [class.success]="saveMessage().includes('success')"
+              [class.error]="saveMessage().includes('Failed')"
               role="alert"
               aria-live="polite">
-              {{ saveMessage }}
+              {{ saveMessage() }}
             </div>
           }
         </form>
       }
     </div>
-
     <div
       id="accessibility-panel"
       role="tabpanel"
       [attr.aria-labelledby]="'accessibility-tab'"
-      [hidden]="activeTab !== 'accessibility'">
+      [hidden]="activeTab() !== 'accessibility'">
       <app-accessibility-settings></app-accessibility-settings>
     </div>
   }

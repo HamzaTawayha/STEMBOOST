@@ -20,8 +20,8 @@ type Difficulty = 'all' | 'beginner' | 'intermediate' | 'advanced';
 export class AllPathsComponent implements OnInit {
   paths = signal<LearningPath[]>([]);
   enrolledPathIds = signal<Set<number>>(new Set());
-  loading = signal(false);
-  error = signal('');
+  readonly loading = signal(false);
+  readonly error = signal('');
   selectedDifficulty = signal<Difficulty>('all');
   isPathEnrolled = (pathId: number) => computed(() => this.enrolledPathIds().has(pathId));
   filteredPaths = computed(() => {
@@ -141,7 +141,7 @@ export class AllPathsComponent implements OnInit {
       });
     }
   }
-  
+
   trackById(index: number, path: LearningPath) {
     return path.id;
   }

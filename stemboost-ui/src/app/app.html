@@ -1,14 +1,15 @@
 <header class="app-header" *ngIf="authService.isAuthenticated()">
-  <nav>
-    <a routerLink="my-paths">Home</a>
-    <a routerLink="paths">Learning Paths</a>
+    <nav>
+        <a routerLink="my-paths" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        <a routerLink="paths" routerLinkActive="active">Learning Paths</a>
+        <a routerLink="profile" routerLinkActive="active">Profile</a>
 
-    <button (click)="logout()" class="logout-btn">
-      Logout
-    </button>
-  </nav>
+        <button (click)="logout()" class="logout-btn">
+            Logout
+        </button>
+    </nav>
 </header>
 
 <main>
-  <router-outlet></router-outlet>
+    <router-outlet></router-outlet>
 </main>

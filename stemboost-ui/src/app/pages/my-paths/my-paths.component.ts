@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { LearningPathCardComponent } from '../../components/learning-path-card/learning-path-card.component';
@@ -16,15 +16,15 @@ import { TextToSpeechService } from '../../services/text-to-speech.service';
 })
 export class MyPathsComponent implements OnInit {
   enrolledPaths: LearningPath[] = [];
-  loading = true;
-  error = '';
+  readonly loading = signal(false);
+  readonly error = signal('');
 
   constructor(
     private userService: UserService,
     private authService: AuthService,
     private tts: TextToSpeechService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadEnrolledPaths();
@@ -37,25 +37,21 @@ export class MyPathsComponent implements OnInit {
 
   loadEnrolledPaths(): void {
     const user = this.authService.currentUser();
-    if (!user?.id) {
-      this.router.navigate(['/login']);
-      return;
-    }
+    if (!user?.id) return;
 
-    this.loading = true;
+    this.loading.set(true);
     this.userService.getEnrolledPaths(user.id).subscribe({
       next: (paths) => {
         this.enrolledPaths = paths;
-        this.loading = false;
-        if (paths.length > 0) {
+        if (paths.length) {
           this.tts.speak(`You are enrolled in ${paths.length} learning ${paths.length === 1 ? 'path' : 'paths'}`);
         }
       },
-      error: (err) => {
-        this.error = 'Failed to load your enrolled paths';
-        this.loading = false;
-        console.error('Error loading enrolled paths:', err);
-      }
+      error: () => {
+        this.error.set('Failed to load your enrolled paths');
+        this.tts.speak('Failed to load your enrolled paths', true);
+      },
+      complete: () => this.loading.set(false)
     });
   }
 
@@ -83,5 +79,9 @@ export class MyPathsComponent implements OnInit {
 
   browseAllPaths(): void {
     this.router.navigate(['/paths']);
+  }
+
+  trackById(index: number, path: LearningPath) {
+    return path.id;
   }
 }
