@@ -38,7 +38,7 @@ public class AuthController {
             AuthResponse response = authService.login(request);
             logger.info("Successful Login!");
             return ResponseEntity.ok(response);
-        } catch (RuntimeException e) {
+        } catch (final RuntimeException e) {
             logger.info("Login failed for email {}.", request.getEmail());
             return ResponseEntity.badRequest().build();
         }

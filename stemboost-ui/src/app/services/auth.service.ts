@@ -45,6 +45,7 @@ export interface AuthResponse {
 export class AuthService {
   private readonly API_URL = `${environment.apiUrl}/auth`;
   private readonly TOKEN_KEY = 'auth_token';
+  private readonly USER = "user";
   
   currentUser = signal<User | null>(null);
   isAuthenticated = signal<boolean>(false);
@@ -69,7 +70,7 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem('user');
+    localStorage.removeItem(this.USER);
     this.currentUser.set(null);
     this.isAuthenticated.set(false);
   }

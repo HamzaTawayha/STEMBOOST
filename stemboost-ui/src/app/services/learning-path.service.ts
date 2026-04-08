@@ -23,7 +23,7 @@ export class LearningPathService {
   constructor(private http: HttpClient) {}
 
   getAllPaths(): Observable<LearningPath[]> {
-    return this.http.get<LearningPath[]>(this.API_URL);
+    return this.http.get<LearningPath[]>(`${this.API_URL}`);
   }
 
   getPathById(id: number): Observable<LearningPath> {

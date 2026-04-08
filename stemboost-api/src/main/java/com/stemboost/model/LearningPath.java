@@ -29,7 +29,7 @@ public class LearningPath {
     private Integer estimatedDurationHours;
 
     @Setter(AccessLevel.NONE)
-    private List<Long> learnerIds = new ArrayList<>();
+    private List<String> learnerIds = new ArrayList<>();
 
     @Setter(AccessLevel.NONE)
     private List<Long> assessmentIds = new ArrayList<>();
@@ -58,7 +58,7 @@ public class LearningPath {
         this.estimatedDurationHours = estimatedDurationHours;
     }
 
-    public List<Long> getLearnerIds() {
+    public List<String> getLearnerIds() {
         return Collections.unmodifiableList(learnerIds);
     }
 
@@ -70,13 +70,13 @@ public class LearningPath {
         return Collections.unmodifiableList(skills);
     }
 
-    public void addLearner(Long learnerId) {
+    public void addLearner(String learnerId) {
         if (learnerId != null && !learnerIds.contains(learnerId)) {
             learnerIds.add(learnerId);
         }
     }
 
-    public void removeLearner(Long learnerId) {
+    public void removeLearner(String learnerId) {
         learnerIds.remove(learnerId);
     }
 
