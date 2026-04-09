@@ -32,7 +32,7 @@ public class LearningPath {
     private List<String> learnerIds = new ArrayList<>();
 
     @Setter(AccessLevel.NONE)
-    private List<Long> assessmentIds = new ArrayList<>();
+    private List<String> assessmentIds = new ArrayList<>();
 
     @Setter(AccessLevel.NONE)
     private List<String> skills = new ArrayList<>();

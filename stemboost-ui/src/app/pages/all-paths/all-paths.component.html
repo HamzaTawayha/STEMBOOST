@@ -7,7 +7,7 @@
   <section class="filters" role="region" aria-label="Filter learning paths">
     <h2 class="sr-only">Filter Options</h2>
     <div class="filter-group">
-      <label for="difficulty-filter" class="filter-label">Difficulty Level:</label>
+      <span class="filter-label">Difficulty Level:</span>
       <div class="filter-buttons" role="group" aria-label="Difficulty level filters">
         <button [class.active]="selectedDifficulty() === 'all'" (click)="filterByDifficulty('all')"
           [attr.aria-pressed]="selectedDifficulty() === 'all'">
@@ -29,37 +29,52 @@
     </div>
   </section>
 
-  <div *ngIf="loading()" class="loading" role="status" aria-live="polite">
-    <div class="spinner" aria-hidden="true"></div>
-    <p>Loading learning paths...</p>
-  </div>
-
-  <div *ngIf="error()" class="error" role="alert" aria-live="assertive">
-    <p>{{ error() }}</p>
-    <button (click)="loadData()">Try Again</button>
-  </div>
-
-  <section *ngIf="!loading() && !error()" class="paths-section" aria-label="Learning paths list">
-    <div *ngIf="filteredPaths().length === 0" class="empty-state" role="status">
-      <p>No learning paths found for the selected difficulty level.</p>
-      <button *ngIf="selectedDifficulty() !== 'all'" (click)="filterByDifficulty('all')">
-        Show All Paths
-      </button>
+  @if (loading()) {
+    <div class="loading" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading learning paths...</p>
     </div>
+  }
 
-    <div *ngIf="filteredPaths().length > 0" class="paths-grid" role="list"
-      [attr.aria-label]="filteredPaths().length + ' learning paths available'">
-      <div *ngFor="let path of filteredPaths(); trackBy: trackById" role="listitem">
-        <app-learning-path-card [path]="path" [enrolled]="isPathEnrolled(path.id)()" (enroll)="onEnroll($event)"
-          (unenroll)="onUnenroll($event)" (viewDetails)="onViewDetails($event)">
-        </app-learning-path-card>
-      </div>
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <p>{{ error() }}</p>
+      <button (click)="loadData()">Try Again</button>
     </div>
-  </section>
+  }
+
+  @if (!loading() && !error()) {
+    <section class="paths-section" aria-label="Learning paths list">
+      @if (filteredPaths().length === 0) {
+        <div class="empty-state" role="status">
+          <p>No learning paths found for the selected difficulty level.</p>
+          @if (selectedDifficulty() !== 'all') {
+            <button (click)="filterByDifficulty('all')">
+              Show All Paths
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="paths-grid" role="list"
+          [attr.aria-label]="filteredPaths().length + ' learning paths available'">
+          @for (path of filteredPaths(); track path.id) {
+            <div role="listitem">
+              <app-learning-path-card [path]="path" [enrolled]="isPathEnrolled(path.id)"
+                (enroll)="onEnroll($event)"
+                (unenroll)="onUnenroll($event)" (viewDetails)="onViewDetails($event)">
+              </app-learning-path-card>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
 </div>
 
 <div class="sr-only" aria-live="polite" aria-atomic="true">
-  <span *ngIf="!loading() && filteredPaths().length > 0">
-    Showing {{ filteredPaths().length }} learning paths
-  </span>
+  @if (!loading() && filteredPaths().length > 0) {
+    <span>
+      Showing {{ filteredPaths().length }} learning paths
+    </span>
+  }
 </div>
