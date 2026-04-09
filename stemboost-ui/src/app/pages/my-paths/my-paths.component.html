@@ -4,60 +4,67 @@
     <p class="subtitle">Continue your learning journey</p>
   </header>
 
-  <div *ngIf="loading()" class="loading" role="status" aria-live="polite">
+  @if (loading()) {
+  <div class="loading" role="status" aria-live="polite">
     <div class="spinner" aria-hidden="true"></div>
     <p>Loading your learning paths...</p>
   </div>
+  }
 
-  <div *ngIf="error()" class="error" role="alert" aria-live="assertive">
+  @if (error()) {
+  <div class="error" role="alert" aria-live="assertive">
     <p>{{ error() }}</p>
     <button (click)="loadEnrolledPaths()">Try Again</button>
   </div>
+  }
 
-  <ng-container *ngIf="!loading() && !error()">
-    <div *ngIf="enrolledPaths.length === 0" class="empty-state" role="status">
-      <div class="empty-icon" aria-hidden="true">📚</div>
-      <h2>No Learning Paths Yet</h2>
-      <p>You haven't enrolled in any learning paths. Start your learning journey today!</p>
-      <button 
-        class="btn-primary"
-        (click)="browseAllPaths()"
-        aria-label="Browse all available learning paths">
-        Browse Learning Paths
-      </button>
+  @if (!loading() && !error()) {
+
+  @if (!hasPaths()) {
+  <div class="empty-state" role="status">
+    <div class="empty-icon" aria-hidden="true">📚</div>
+    <h2>No Learning Paths Yet</h2>
+    <p>You haven't enrolled in any learning paths. Start your learning journey today!</p>
+    <button class="btn-primary" (click)="browseAllPaths()" aria-label="Browse all available learning paths">
+      Browse Learning Paths
+    </button>
+  </div>
+  } @else {
+
+  <section class="paths-section" aria-label="Your enrolled learning paths">
+    <div class="section-header">
+      <h2>Enrolled Paths ({{ enrolledPaths().length }})</h2>
     </div>
 
-    <section *ngIf="enrolledPaths.length > 0" class="paths-section" aria-label="Your enrolled learning paths">
-      <div class="section-header">
-        <h2>Enrolled Paths ({{ enrolledPaths.length }})</h2>
-      </div>
+    <div class="paths-grid" role="list"
+      [attr.aria-label]="'You are enrolled in ' + enrolledPaths().length + ' learning paths'">
 
-      <div class="paths-grid" role="list"
-           [attr.aria-label]="'You are enrolled in ' + enrolledPaths.length + ' learning paths'">
-        <div *ngFor="let path of enrolledPaths; trackBy: trackById" role="listitem">
-          <app-learning-path-card
-            [path]="path"
-            [enrolled]="true"
-            (unenroll)="onUnenroll($event)"
-            (viewDetails)="onViewDetails($event)">
-          </app-learning-path-card>
-        </div>
+      @for (path of enrolledPaths(); track path.id) {
+      <div role="listitem">
+        <app-learning-path-card [path]="path" [enrolled]="true" (unenroll)="onUnenroll($event)"
+          (viewDetails)="onViewDetails($event)">
+        </app-learning-path-card>
       </div>
+      }
 
-      <div class="browse-more">
-        <button 
-          class="btn-secondary"
-          (click)="browseAllPaths()"
-          aria-label="Browse more learning paths">
-          + Explore More Learning Paths
-        </button>
-      </div>
-    </section>
-  </ng-container>
+    </div>
+
+    <div class="browse-more">
+      <button class="btn-secondary" (click)="browseAllPaths()" aria-label="Browse more learning paths">
+        + Explore More Learning Paths
+      </button>
+    </div>
+  </section>
+
+  }
+  }
 </div>
 
 <div class="sr-only" aria-live="polite" aria-atomic="true">
-  <span *ngIf="!loading() && enrolledPaths.length > 0">
-    You are enrolled in {{ enrolledPaths.length }} learning {{ enrolledPaths.length === 1 ? 'path' : 'paths' }}
+  @if (!loading() && hasPaths()) {
+  <span>
+    You are enrolled in {{ enrolledPaths().length }}
+    learning {{ enrolledPaths().length === 1 ? 'path' : 'paths' }}
   </span>
+  }
 </div>

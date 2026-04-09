@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { LearningPathCardComponent } from '../../components/learning-path-card/learning-path-card.component';
@@ -6,6 +6,8 @@ import { LearningPath } from '../../services/learning-path.service';
 import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { TextToSpeechService } from '../../services/text-to-speech.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, finalize, of } from 'rxjs';
 
 @Component({
   selector: 'app-my-paths',
@@ -15,16 +17,17 @@ import { TextToSpeechService } from '../../services/text-to-speech.service';
   styleUrls: ['./my-paths.component.scss']
 })
 export class MyPathsComponent implements OnInit {
-  enrolledPaths: LearningPath[] = [];
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly userService = inject(UserService);
+  private readonly authService = inject(AuthService);
+  private readonly tts = inject(TextToSpeechService);
+  private readonly router = inject(Router);
+
+  readonly enrolledPaths = signal<LearningPath[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
-
-  constructor(
-    private userService: UserService,
-    private authService: AuthService,
-    private tts: TextToSpeechService,
-    private router: Router
-  ) { }
+  readonly hasPaths = computed(() => this.enrolledPaths().length > 0);
+  readonly user = this.authService.currentUser();
 
   ngOnInit(): void {
     this.loadEnrolledPaths();
@@ -36,41 +39,50 @@ export class MyPathsComponent implements OnInit {
   }
 
   loadEnrolledPaths(): void {
-    const user = this.authService.currentUser();
-    if (!user?.id) return;
+    if (!this.user?.id) return;
 
     this.loading.set(true);
-    this.userService.getEnrolledPaths(user.id).subscribe({
-      next: (paths) => {
-        this.enrolledPaths = paths;
+    this.error.set('');
+
+    this.userService.getEnrolledPaths(this.user.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => {
+          this.error.set('Failed to load your enrolled paths');
+          this.tts.speak('Failed to load your enrolled paths', true);
+          return of([]);
+        }),
+        finalize(() => this.loading.set(false))
+      )
+      .subscribe(paths => {
+        this.enrolledPaths.set(paths);
         if (paths.length) {
           this.tts.speak(`You are enrolled in ${paths.length} learning ${paths.length === 1 ? 'path' : 'paths'}`);
         }
-      },
-      error: () => {
-        this.error.set('Failed to load your enrolled paths');
-        this.tts.speak('Failed to load your enrolled paths', true);
-      },
-      complete: () => this.loading.set(false)
-    });
+      });
   }
 
   onUnenroll(path: LearningPath): void {
-    const user = this.authService.currentUser();
-    if (!user?.id) return;
+    if (!this.user?.id) return;
 
-    if (confirm(`Are you sure you want to unenroll from ${path.title}?`)) {
-      this.userService.unenrollFromPath(user.id, path.id).subscribe({
-        next: () => {
-          this.enrolledPaths = this.enrolledPaths.filter(p => p.id !== path.id);
-          this.tts.speak(`Unenrolled from ${path.title}`, true);
-        },
-        error: (err) => {
+    if (!confirm(`Are you sure you want to unenroll from ${path.title}?`)) return;
+
+    this.loading.set(true);
+    const originalPaths = this.enrolledPaths();
+    this.enrolledPaths.update(paths => paths.filter(p => p.id !== path.id));
+
+    this.userService.unenrollFromPath(this.user.id, path.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false))
+      )
+      .subscribe({
+        next: () => this.tts.speak(`Unenrolled from ${path.title}`, true),
+        error: () => {
+          this.enrolledPaths.set(originalPaths);
           this.tts.speak('Failed to unenroll. Please try again.', true);
-          console.error('Unenrollment error:', err);
-        }
+        },
       });
-    }
   }
 
   onViewDetails(path: LearningPath): void {
@@ -79,9 +91,5 @@ export class MyPathsComponent implements OnInit {
 
   browseAllPaths(): void {
     this.router.navigate(['/paths']);
-  }
-
-  trackById(index: number, path: LearningPath) {
-    return path.id;
   }
 }

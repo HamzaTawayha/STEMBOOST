@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -25,6 +25,11 @@ type tabs = 'info' | 'accessibility';
   styleUrls: ['./profile.component.scss']
 })
 export class ProfileComponent implements OnInit {
+  private readonly userService = inject(UserService);
+  private readonly authService = inject(AuthService);
+  private readonly tts = inject(TextToSpeechService);
+  private readonly router = inject(Router);
+
   user = signal<User | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -40,13 +45,6 @@ export class ProfileComponent implements OnInit {
   });
   readonly saving = signal(false);
   readonly saveMessage = signal('');
-
-  constructor(
-    private userService: UserService,
-    private authService: AuthService,
-    private tts: TextToSpeechService,
-    private router: Router
-  ) { }
 
   ngOnInit(): void {
     this.loadProfile();
