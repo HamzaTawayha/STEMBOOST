@@ -6,6 +6,7 @@ import { LearningPath } from '../../services/learning-path.service';
 import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { TextToSpeechService } from '../../services/text-to-speech.service';
+import { LearningPathProgress, LearningPathProgressService } from '../../services/learning-path-progress.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, of } from 'rxjs';
 
@@ -22,8 +23,10 @@ export class MyPathsComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly tts = inject(TextToSpeechService);
   private readonly router = inject(Router);
+  private readonly progressService = inject(LearningPathProgressService);
 
   readonly enrolledPaths = signal<LearningPath[]>([]);
+  readonly progressMap = signal<Map<number, LearningPathProgress>>(new Map());
   readonly loading = signal(false);
   readonly error = signal('');
   readonly hasPaths = computed(() => this.enrolledPaths().length > 0);
@@ -58,8 +61,28 @@ export class MyPathsComponent implements OnInit {
         this.enrolledPaths.set(paths);
         if (paths.length) {
           this.tts.speak(`You are enrolled in ${paths.length} learning ${paths.length === 1 ? 'path' : 'paths'}`);
+          this.loadProgress();
         }
       });
+  }
+
+  loadProgress(): void {
+    if (!this.user?.id) return;
+
+    this.progressService.getAllProgressForUser(this.user.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => of([]))
+      )
+      .subscribe(progressList => {
+        const map = new Map<number, LearningPathProgress>();
+        progressList.forEach(p => map.set(p.learningPathId, p));
+        this.progressMap.set(map);
+      });
+  }
+
+  getProgress(pathId: number): LearningPathProgress | undefined {
+    return this.progressMap().get(pathId);
   }
 
   onUnenroll(path: LearningPath): void {

@@ -59,9 +59,13 @@
           [attr.aria-label]="filteredPaths().length + ' learning paths available'">
           @for (path of filteredPaths(); track path.id) {
             <div role="listitem">
-              <app-learning-path-card [path]="path" [enrolled]="isPathEnrolled(path.id)"
+              <app-learning-path-card 
+                [path]="path" 
+                [enrolled]="isPathEnrolled(path.id)"
+                [progress]="getProgress(path.id)"
                 (enroll)="onEnroll($event)"
-                (unenroll)="onUnenroll($event)" (viewDetails)="onViewDetails($event)">
+                (unenroll)="onUnenroll($event)" 
+                (viewDetails)="onViewDetails($event)">
               </app-learning-path-card>
             </div>
           }

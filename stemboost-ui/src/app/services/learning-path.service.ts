@@ -3,15 +3,29 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 
+export interface Module {
+  id: string;
+  title: string;
+  description: string;
+  orderIndex: number;
+  topics: string[];
+  learningOutcomes: string[];
+  estimatedDurationHours?: number;
+}
+
 export interface LearningPath {
   id: number;
   title: string;
   description: string;
   difficultyLevel: string;
   estimatedDurationHours: number;
-  learnerIds: number[];
+  durationWeeks?: number;
+  courseGoals?: string;
   assessmentIds: number[];
   skills: string[];
+  modules: Module[];
+  prerequisites: string[];
+  learningOutcomes: string[];
 }
 
 @Injectable({

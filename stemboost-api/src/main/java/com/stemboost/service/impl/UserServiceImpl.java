@@ -99,8 +99,7 @@ public class UserServiceImpl implements UserService {
         }
         
         user.enrollInLearningPath(pathId);
-        path.addLearner(userId);
-        
+
         userRepository.save(user);
         learningPathRepository.save(path);
     }
@@ -113,8 +112,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new IllegalArgumentException("Learning path not found"));
         
         user.unenrollFromLearningPath(pathId);
-        path.removeLearner(userId);
-        
+
         userRepository.save(user);
         learningPathRepository.save(path);
     }

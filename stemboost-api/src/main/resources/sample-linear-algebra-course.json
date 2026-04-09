@@ -1,0 +1,159 @@
+{
+  "title": "Foundations of Linear Algebra (Accessible STEAM Module)",
+  "description": "This course introduces the fundamental ideas of linear algebra with a strong emphasis on conceptual understanding and accessibility. The material is presented in a way that does not depend on visual intuition, but instead focuses on structure, relationships, and algebraic reasoning. Students will explore vectors as abstract objects, learn how spaces are built from simple elements, and understand how linear transformations act on these spaces. Special attention is given to explaining geometric ideas such as orthogonality, projection, and dimension in a fully verbal and symbolic manner. The course is designed as part of the STEAMBOOT initiative, making advanced mathematical concepts accessible to blind and visually impaired learners.",
+  "difficultyLevel": "Medium",
+  "estimatedDurationHours": 200,
+  "durationWeeks": 6,
+  "courseGoals": "Understand vectors and linear structure conceptually; Develop intuition for linear transformations; Interpret geometric ideas without reliance on visual diagrams; Build mathematical reasoning skills in an accessible format",
+  "prerequisites": [
+    "Basic algebra (equations, arithmetic)",
+    "No prior exposure to linear algebra required"
+  ],
+  "learningOutcomes": [
+    "Describe vectors and vector spaces abstractly",
+    "Explain linear independence and basis",
+    "Interpret linear transformations and their properties",
+    "Understand eigenvalues and basic structure of matrices",
+    "Connect algebraic operations with geometric meaning"
+  ],
+  "modules": [
+    {
+      "id": "module-1",
+      "title": "Vectors and Linear Combinations",
+      "description": "Introduction to vectors as abstract objects and understanding linear combinations",
+      "orderIndex": 1,
+      "topics": [
+        "Vector definition and notation",
+        "Scalar multiplication",
+        "Vector addition",
+        "Linear combinations",
+        "Geometric interpretation without visual dependence"
+      ],
+      "estimatedDurationHours": 20
+    },
+    {
+      "id": "module-2",
+      "title": "Vector Spaces and Subspaces",
+      "description": "Understanding the structure of vector spaces and identifying subspaces",
+      "orderIndex": 2,
+      "topics": [
+        "Axioms of vector spaces",
+        "Examples of vector spaces",
+        "Subspace definition and properties",
+        "Column space and null space"
+      ],
+      "estimatedDurationHours": 20
+    },
+    {
+      "id": "module-3",
+      "title": "Linear Independence, Span, and Basis",
+      "description": "Core concepts of linear independence and basis vectors",
+      "orderIndex": 3,
+      "topics": [
+        "Linear independence definition",
+        "Span of a set of vectors",
+        "Basis and its properties",
+        "Uniqueness of representation"
+      ],
+      "estimatedDurationHours": 20
+    },
+    {
+      "id": "module-4",
+      "title": "Dimension and Coordinate Systems",
+      "description": "Understanding dimension and coordinate representations",
+      "orderIndex": 4,
+      "topics": [
+        "Dimension of a vector space",
+        "Coordinate systems",
+        "Change of basis",
+        "Coordinate transformations"
+      ],
+      "estimatedDurationHours": 20
+    },
+    {
+      "id": "module-5",
+      "title": "Linear Transformations and Matrices",
+      "description": "Introduction to linear transformations and their matrix representations",
+      "orderIndex": 5,
+      "topics": [
+        "Linear transformation definition",
+        "Matrix representation",
+        "Composition of transformations",
+        "Invertible transformations"
+      ],
+      "estimatedDurationHours": 20
+    },
+    {
+      "id": "module-6",
+      "title": "Kernel, Image, and Rank-Nullity Theorem",
+      "description": "Understanding the fundamental theorem connecting kernel and image",
+      "orderIndex": 6,
+      "topics": [
+        "Kernel (null space) definition",
+        "Image (range) definition",
+        "Rank-nullity theorem",
+        "Applications and examples"
+      ],
+      "estimatedDurationHours": 20
+    },
+    {
+      "id": "module-7",
+      "title": "Eigenvalues and Eigenvectors",
+      "description": "Core concepts of eigenvalues and eigenvectors",
+      "orderIndex": 7,
+      "topics": [
+        "Eigenvalue and eigenvector definition",
+        "Characteristic polynomial",
+        "Diagonalization",
+        "Applications of eigenvalues"
+      ],
+      "estimatedDurationHours": 20
+    },
+    {
+      "id": "module-8",
+      "title": "Orthogonality and Inner Products",
+      "description": "Understanding orthogonality in abstract vector spaces",
+      "orderIndex": 8,
+      "topics": [
+        "Inner product definition",
+        "Orthogonality concept",
+        "Orthonormal sets",
+        "Gram-Schmidt process"
+      ],
+      "estimatedDurationHours": 20
+    },
+    {
+      "id": "module-9",
+      "title": "Projections and Least Squares",
+      "description": "Applications of orthogonality to projections and approximations",
+      "orderIndex": 9,
+      "topics": [
+        "Orthogonal projection",
+        "Least squares approximation",
+        "Best fit solutions",
+        "Applications"
+      ],
+      "estimatedDurationHours": 20
+    },
+    {
+      "id": "module-10",
+      "title": "Introduction to Matrix Factorizations (QR and SVD)",
+      "description": "Advanced matrix decompositions and their applications",
+      "orderIndex": 10,
+      "topics": [
+        "QR factorization",
+        "Singular Value Decomposition (SVD)",
+        "Applications of factorizations",
+        "Computational considerations"
+      ],
+      "estimatedDurationHours": 20
+    }
+  ],
+  "skills": [
+    "Linear Algebra",
+    "Abstract Reasoning",
+    "Mathematical Proof",
+    "Vector Spaces",
+    "Matrix Theory"
+  ]
+}

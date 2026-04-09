@@ -53,6 +53,8 @@ public class LearningPathServiceImpl implements LearningPathService {
         path.setDescription(pathDetails.getDescription());
         path.setDifficultyLevel(pathDetails.getDifficultyLevel());
         path.setEstimatedDurationHours(pathDetails.getEstimatedDurationHours());
+        path.setCourseGoals(pathDetails.getCourseGoals());
+        path.setDurationWeeks(pathDetails.getDurationWeeks());
         
         return learningPathRepository.save(path);
     }

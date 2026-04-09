@@ -41,7 +41,11 @@
 
       @for (path of enrolledPaths(); track path.id) {
       <div role="listitem">
-        <app-learning-path-card [path]="path" [enrolled]="true" (unenroll)="onUnenroll($event)"
+        <app-learning-path-card 
+          [path]="path" 
+          [enrolled]="true" 
+          [progress]="getProgress(path.id)"
+          (unenroll)="onUnenroll($event)"
           (viewDetails)="onViewDetails($event)">
         </app-learning-path-card>
       </div>

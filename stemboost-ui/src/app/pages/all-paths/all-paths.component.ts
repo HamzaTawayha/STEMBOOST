@@ -6,6 +6,7 @@ import { LearningPathService, LearningPath } from '../../services/learning-path.
 import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { TextToSpeechService } from '../../services/text-to-speech.service';
+import { LearningPathProgress, LearningPathProgressService } from '../../services/learning-path-progress.service';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -28,10 +29,12 @@ export class AllPathsComponent implements OnInit {
 
   readonly paths = signal<LearningPath[]>([]);
   readonly enrolledPathIds = signal<Set<number>>(new Set());
+  readonly progressMap = signal<Map<number, LearningPathProgress>>(new Map());
   readonly loading = signal(false);
   readonly userChangedFilter = signal(false);
   readonly error = signal('');
   readonly selectedDifficulty = signal<Difficulty>('all');
+  readonly progressService = inject(LearningPathProgressService);
   readonly filteredPaths = computed(() => {
     const difficulty = this.selectedDifficulty();
     const allPaths = this.paths();
@@ -89,6 +92,9 @@ export class AllPathsComponent implements OnInit {
       .subscribe(([paths, userData]) => {
         this.paths.set(paths);
         this.enrolledPathIds.set(new Set(userData.learningPathIds || []));
+        if (user?.id && userData.learningPathIds && userData.learningPathIds.length > 0) {
+          this.loadProgress(user.id);
+        }
       });
   }
 
@@ -148,5 +154,22 @@ export class AllPathsComponent implements OnInit {
 
   isPathEnrolled(pathId: number): boolean {
     return this.enrolledPathIds().has(pathId);
+  }
+
+  loadProgress(userId: string): void {
+    this.progressService.getAllProgressForUser(userId)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => of([]))
+      )
+      .subscribe(progressList => {
+        const map = new Map<number, LearningPathProgress>();
+        progressList.forEach(p => map.set(p.learningPathId, p));
+        this.progressMap.set(map);
+      });
+  }
+
+  getProgress(pathId: number): LearningPathProgress | undefined {
+    return this.progressMap().get(pathId);
   }
 }
