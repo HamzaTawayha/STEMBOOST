@@ -1,4 +1,4 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -12,11 +12,15 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './login.component.scss'
 })
 export class LoginComponent {
-  email = signal('');
-  password = signal('');
-  isLoading = signal(false);
-  errorMessage = signal('');
-  showPassword = signal(false);
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+
+  readonly email = signal('');
+  readonly password = signal('');
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal('');
+  readonly showPassword = signal(false);
 
   isFormValid = computed(() => {
     const emailValue = this.email();
@@ -27,11 +31,7 @@ export class LoginComponent {
 
   private returnUrl: string = '/my-paths';
 
-  constructor(
-    private router: Router,
-    private authService: AuthService,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/paths';
   }
 

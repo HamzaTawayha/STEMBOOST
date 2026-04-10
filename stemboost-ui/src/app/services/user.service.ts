@@ -1,22 +1,17 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 import { User } from './auth.service';
 import { LearningPath } from './learning-path.service';
-import { AccessibilityProfile } from './accessibility.service';
+import { AccessibilitySettings } from './accessibility.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
   private readonly API_URL = `${environment.apiUrl}/users`;
-
-  constructor(private http: HttpClient) {}
-
-  getUserById(id: string): Observable<User> {
-    return this.http.get<User>(`${this.API_URL}/${id}`);
-  }
+  private readonly http = inject(HttpClient);
 
   updateUser(id: string, user: Partial<User>): Observable<User> {
     return this.http.put<User>(`${this.API_URL}/${id}`, user);
@@ -64,11 +59,5 @@ export class UserService {
 
   getCompatibleOpportunities(userId: string): Observable<any[]> {
     return this.http.get<any[]>(`${this.API_URL}/${userId}/compatible-opportunities`);
-  }
-
-  updateAccessibilityProfile(userId: string, profile: AccessibilityProfile): Observable<User> {
-    return this.http.put<User>(`${this.API_URL}/${userId}`, {
-      accessibilityProfile: profile
-    });
   }
 }

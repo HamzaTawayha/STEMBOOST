@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TextToSpeechService } from '../../services/text-to-speech.service';
 import { LearningPath } from '../../services/learning-path.service';
@@ -12,6 +12,12 @@ import { LearningPathProgress, LearningPathProgressService } from '../../service
   styleUrls: ['./learning-path-card.component.scss']
 })
 export class LearningPathCardComponent {
+  private readonly tts = inject(TextToSpeechService);
+  private readonly progressService = inject(LearningPathProgressService);
+
+  readonly isDescriptionExpanded = signal(false);
+  readonly isReading = signal(false);
+
   @Input() path!: LearningPath;
   @Input() enrolled = false;
   @Input() progress?: LearningPathProgress;
@@ -19,15 +25,10 @@ export class LearningPathCardComponent {
   @Output() unenroll = new EventEmitter<LearningPath>();
   @Output() viewDetails = new EventEmitter<LearningPath>();
 
-  constructor(
-    private tts: TextToSpeechService,
-    private progressService: LearningPathProgressService
-  ) {}
-
   onHover(): void {
     const moduleCount = this.path.modules?.length || 0;
-    const progressText = this.progress 
-      ? `Progress: ${this.getProgressPercentage()}% complete. ` 
+    const progressText = this.progress
+      ? `Progress: ${this.getProgressPercentage()}% complete. `
       : '';
     const text = `${this.path.title}. ${this.path.description}. 
                   Difficulty: ${this.path.difficultyLevel}. 
@@ -53,14 +54,26 @@ export class LearningPathCardComponent {
     this.unenroll.emit(this.path);
   }
 
+  toggleDescription(event: Event): void {
+    event.stopPropagation();
+    this.isDescriptionExpanded.update(v => !v);
+  }
+
   readAloud(event: Event): void {
     event.stopPropagation();
+    if (this.isReading()) {
+      this.tts.cancel();
+      this.isReading.set(false);
+      return;
+    }
+
+    this.isReading.set(true);
     const moduleCount = this.path.modules?.length || 0;
-    const prereqs = this.path.prerequisites?.length > 0 
-      ? `Prerequisites: ${this.path.prerequisites.join(', ')}. ` 
+    const prereqs = this.path.prerequisites?.length > 0
+      ? `Prerequisites: ${this.path.prerequisites.join(', ')}. `
       : '';
-    const progressText = this.progress 
-      ? `You have completed ${this.progress.completedModuleIds.length} of ${this.progress.totalModules} modules. ` 
+    const progressText = this.progress
+      ? `You have completed ${this.progress.completedModuleIds.length} of ${this.progress.totalModules} modules. `
       : '';
     const detailedText = `
       ${this.path.title}. 
@@ -71,7 +84,7 @@ export class LearningPathCardComponent {
       ${this.path.skills.length > 0 ? 'Skills covered: ' + this.path.skills.join(', ') + '. ' : ''}
       ${progressText}
     `;
-    this.tts.speak(detailedText, true);
+    this.tts.asyncSpeak(detailedText, true).finally(() => this.isReading.set(false));
   }
 
   getDifficultyClass(): string {

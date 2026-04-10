@@ -1,4 +1,4 @@
-import { Component, computed, inject, effect, signal, DestroyRef, OnInit } from '@angular/core';
+import { Component, computed, inject, effect, signal, DestroyRef, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { LearningPathCardComponent } from '../../components/learning-path-card/learning-path-card.component';
@@ -9,23 +9,25 @@ import { TextToSpeechService } from '../../services/text-to-speech.service';
 import { LearningPathProgress, LearningPathProgressService } from '../../services/learning-path-progress.service';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ConfirmModalComponent } from '../../components/confirm-modal-popup/confirm-modal.component';
 
-type Difficulty = 'all' | 'beginner' | 'intermediate' | 'advanced';
+type Difficulty = 'all' | 'beginner' | 'medium' | 'advanced';
 @Component({
   selector: 'app-all-paths',
   standalone: true,
-  imports: [CommonModule, LearningPathCardComponent],
+  imports: [CommonModule, LearningPathCardComponent, ConfirmModalComponent],
   templateUrl: './all-paths.component.html',
   styleUrls: ['./all-paths.component.scss']
 })
 
-export class AllPathsComponent implements OnInit {
+export class AllPathsComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   readonly userService: UserService = inject(UserService);
   readonly pathService: LearningPathService = inject(LearningPathService);
   readonly tts: TextToSpeechService = inject(TextToSpeechService);
   readonly authService: AuthService = inject(AuthService);
   readonly router: Router = inject(Router);
+  readonly progressService = inject(LearningPathProgressService);
 
   readonly paths = signal<LearningPath[]>([]);
   readonly enrolledPathIds = signal<Set<number>>(new Set());
@@ -33,14 +35,18 @@ export class AllPathsComponent implements OnInit {
   readonly loading = signal(false);
   readonly userChangedFilter = signal(false);
   readonly error = signal('');
+  readonly user = this.authService.authenticatedUser;
+  readonly showUnenrollModal = signal(false);
+  readonly selectedPath = signal<LearningPath | null>(null);
   readonly selectedDifficulty = signal<Difficulty>('all');
-  readonly progressService = inject(LearningPathProgressService);
   readonly filteredPaths = computed(() => {
     const difficulty = this.selectedDifficulty();
     const allPaths = this.paths();
+
     if (difficulty === 'all') return allPaths;
+
     return allPaths.filter(
-      p => p.difficultyLevel === difficulty
+      p => p.difficultyLevel.toLowerCase() === difficulty
     );
   });
 
@@ -56,14 +62,14 @@ export class AllPathsComponent implements OnInit {
     );
   });
 
-  ngOnInit(): void {
+  ngAfterViewInit(): void {
     this.loadData();
+    this.tts.speak('navigated to view all learning paths page', true);
   }
 
   public loadData(): void {
     this.loading.set(true);
     this.error.set('');
-
     const paths$ = this.pathService.getAllPaths().pipe(
       catchError(err => {
         console.error('Error loading paths:', err);
@@ -72,30 +78,19 @@ export class AllPathsComponent implements OnInit {
       })
     );
 
-    const user = this.authService.currentUser();
-    const enrolled$ = user?.id
-      ? this.userService.getUserById(user.id).pipe(
-        catchError(err => {
-          console.error('Error loading enrolled paths:', err);
-          return of({ learningPathIds: [] as number[] });
-        })
-      )
-      : of({ learningPathIds: [] as number[] });
-
-    forkJoin([paths$, enrolled$])
+    forkJoin([paths$])
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => {
-          this.loading.set(false);
-        })
+        finalize(() => this.loading.set(false))
       )
-      .subscribe(([paths, userData]) => {
-        this.paths.set(paths);
-        this.enrolledPathIds.set(new Set(userData.learningPathIds || []));
-        if (user?.id && userData.learningPathIds && userData.learningPathIds.length > 0) {
-          this.loadProgress(user.id);
-        }
-      });
+      .subscribe(([paths]) => this.paths.set(paths));
+
+    const enrolledIds = this.user().learningPathIds ?? [];
+    this.enrolledPathIds.set(new Set(enrolledIds));
+
+    if (this.user().id && enrolledIds.length > 0) {
+      this.loadProgress(this.user().id);
+    }
   }
 
   filterByDifficulty(difficulty: Difficulty): void {
@@ -104,13 +99,7 @@ export class AllPathsComponent implements OnInit {
   }
 
   onEnroll(path: LearningPath): void {
-    const user = this.authService.currentUser();
-    if (!user?.id) {
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    this.userService.enrollInPath(user.id, path.id)
+    this.userService.enrollInPath(this.user().id, path.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -124,28 +113,39 @@ export class AllPathsComponent implements OnInit {
       });
   }
 
-  onUnenroll(path: LearningPath): void {
-    const user = this.authService.currentUser();
-    if (!user?.id) return;
+  openUnenrollModal(path: LearningPath): void {
+    this.selectedPath.set(path);
+    this.showUnenrollModal.set(true);
 
-    if (confirm(`Are you sure you want to unenroll from ${path.title}?`)) {
-      this.userService.unenrollFromPath(user.id, path.id)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: () => {
-            this.enrolledPathIds.update(ids => {
-              const newSet = new Set(ids);
-              newSet.delete(path.id);
-              return newSet;
-            });
-            this.tts.speak(`Unenrolled from ${path.title}`, true);
-          },
-          error: (err) => {
-            this.tts.speak('Failed to unenroll. Please try again.', true);
-            console.error('Unenrollment error:', err);
-          }
-        });
-    }
+    this.tts.speak(`Are you sure you want to unenroll from ${path.title}?`, true);
+  }
+
+  cancelUnenroll(): void {
+    this.showUnenrollModal.set(false);
+  }
+
+  confirmUnenroll(): void {
+    const path = this.selectedPath();
+    if (!path) return;
+    this.userService.unenrollFromPath(this.user().id, path.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.enrolledPathIds.update(ids => {
+            const newSet = new Set(ids);
+            newSet.delete(path.id);
+            return newSet;
+          });
+          this.tts.speak(`Unenrolled from ${path.title}`, true);
+        },
+        error: (err) => {
+          this.tts.speak('Failed to unenroll. Please try again.', true);
+          console.error('Unenrollment error:', err);
+        }
+      });
+
+    
+    this.showUnenrollModal.set(false);
   }
 
   onViewDetails(path: LearningPath): void {

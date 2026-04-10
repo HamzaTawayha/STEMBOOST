@@ -1,87 +1,98 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal, computed } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TextToSpeechService {
-  private synth: SpeechSynthesis;
-  private enabled = false;
-  private rate = 1.0;
-  private pitch = 1.0;
-  private volume = 1.0;
+  private synth = window.speechSynthesis;
+
+  readonly enabled = signal(false);
+  readonly rate = signal(1.0);
+  readonly pitch = signal(1.0);
+  readonly volume = signal(1.0);
+
   private currentUtterance: SpeechSynthesisUtterance | null = null;
 
-  constructor() {
-    this.synth = window.speechSynthesis;
-  }
+  readonly isSpeaking = signal(false);
+  readonly isPaused = signal(false);
 
   enable(): void {
-    this.enabled = true;
+    this.enabled.set(true);
   }
 
   disable(): void {
-    this.enabled = false;
+    this.enabled.set(false);
     this.stop();
   }
 
-  isEnabled(): boolean {
-    return this.enabled;
+  cancel(): void {
+    this.stop();
+  }
+
+  asyncSpeak(text: string, interrupt = true): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+
+      utterance.onend = () => resolve();
+      utterance.onerror = () => reject();
+
+      speechSynthesis.speak(utterance);
+    });
   }
 
   speak(text: string, interrupt = false): void {
-    if (!this.enabled || !text) return;
+    if (!this.enabled() || !text) return;
 
     if (interrupt) {
       this.stop();
     }
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = this.rate;
-    utterance.pitch = this.pitch;
-    utterance.volume = this.volume;
+
+    utterance.rate = this.rate();
+    utterance.pitch = this.pitch();
+    utterance.volume = this.volume();
 
     this.currentUtterance = utterance;
+
     this.synth.speak(utterance);
   }
 
   stop(): void {
     this.synth.cancel();
     this.currentUtterance = null;
+    this.isSpeaking.set(false);
   }
 
   pause(): void {
     if (this.synth.speaking) {
       this.synth.pause();
+      this.isPaused.set(true);
     }
   }
 
   resume(): void {
     if (this.synth.paused) {
       this.synth.resume();
+      this.isPaused.set(false);
     }
   }
 
   setRate(rate: number): void {
-    this.rate = Math.max(0.1, Math.min(10, rate));
+    this.rate.set(Math.max(0.1, Math.min(10, rate)));
   }
 
   setPitch(pitch: number): void {
-    this.pitch = Math.max(0, Math.min(2, pitch));
+    this.pitch.set(Math.max(0, Math.min(2, pitch)));
   }
 
   setVolume(volume: number): void {
-    this.volume = Math.max(0, Math.min(1, volume));
+    this.volume.set(Math.max(0, Math.min(1, volume)));
   }
 
   getVoices(): SpeechSynthesisVoice[] {
     return this.synth.getVoices();
   }
 
-  isSpeaking(): boolean {
-    return this.synth.speaking;
-  }
-
-  isPaused(): boolean {
-    return this.synth.paused;
-  }
+  canSpeak = computed(() => this.enabled());
 }

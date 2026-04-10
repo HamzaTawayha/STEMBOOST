@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
@@ -20,8 +20,7 @@ export interface LearningPathProgress {
 })
 export class LearningPathProgressService {
   private readonly API_URL = `${environment.apiUrl}/learning-path-progress`;
-
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getProgressByUserAndPath(userId: string, pathId: number): Observable<LearningPathProgress> {
     return this.http.get<LearningPathProgress>(`${this.API_URL}/user/${userId}/path/${pathId}`);

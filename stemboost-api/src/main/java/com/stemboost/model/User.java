@@ -48,7 +48,7 @@ public class User {
     private String skillLevel;
     private String goals;
     private String preferredPacing;
-    private AccessibilityProfile accessibilityProfile;
+    private AccessibilitySettings accessibilitySettings;
     private List<Long> learningPathIds = new ArrayList<>();
     private List<Long> mentorIds = new ArrayList<>();
     private List<Long> opportunityIds = new ArrayList<>();
@@ -149,7 +149,7 @@ public class User {
     }
 
     public boolean requiresAccessibilitySupport() {
-        return accessibilityProfile != null && accessibilityProfile.hasAnyRequirements();
+        return accessibilitySettings != null && accessibilitySettings.hasAnyRequirements();
     }
 
     public boolean isCompatibleWithOpportunity(boolean opportunityAccessibilitySupported) {

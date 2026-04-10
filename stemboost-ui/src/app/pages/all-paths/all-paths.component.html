@@ -17,9 +17,9 @@
           [attr.aria-pressed]="selectedDifficulty() === 'beginner'">
           Beginner
         </button>
-        <button [class.active]="selectedDifficulty() === 'intermediate'" (click)="filterByDifficulty('intermediate')"
-          [attr.aria-pressed]="selectedDifficulty() === 'intermediate'">
-          Intermediate
+        <button [class.active]="selectedDifficulty() === 'medium'" (click)="filterByDifficulty('medium')"
+          [attr.aria-pressed]="selectedDifficulty() === 'medium'">
+          Medium
         </button>
         <button [class.active]="selectedDifficulty() === 'advanced'" (click)="filterByDifficulty('advanced')"
           [attr.aria-pressed]="selectedDifficulty() === 'advanced'">
@@ -30,55 +30,53 @@
   </section>
 
   @if (loading()) {
-    <div class="loading" role="status" aria-live="polite">
-      <div class="spinner" aria-hidden="true"></div>
-      <p>Loading learning paths...</p>
-    </div>
+  <div class="loading" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Loading learning paths...</p>
+  </div>
   }
 
   @if (error()) {
-    <div class="error" role="alert" aria-live="assertive">
-      <p>{{ error() }}</p>
-      <button (click)="loadData()">Try Again</button>
-    </div>
+  <div class="error" role="alert" aria-live="assertive">
+    <p>{{ error() }}</p>
+    <button (click)="loadData()">Try Again</button>
+  </div>
   }
 
   @if (!loading() && !error()) {
-    <section class="paths-section" aria-label="Learning paths list">
-      @if (filteredPaths().length === 0) {
-        <div class="empty-state" role="status">
-          <p>No learning paths found for the selected difficulty level.</p>
-          @if (selectedDifficulty() !== 'all') {
-            <button (click)="filterByDifficulty('all')">
-              Show All Paths
-            </button>
-          }
-        </div>
-      } @else {
-        <div class="paths-grid" role="list"
-          [attr.aria-label]="filteredPaths().length + ' learning paths available'">
-          @for (path of filteredPaths(); track path.id) {
-            <div role="listitem">
-              <app-learning-path-card 
-                [path]="path" 
-                [enrolled]="isPathEnrolled(path.id)"
-                [progress]="getProgress(path.id)"
-                (enroll)="onEnroll($event)"
-                (unenroll)="onUnenroll($event)" 
-                (viewDetails)="onViewDetails($event)">
-              </app-learning-path-card>
-            </div>
-          }
-        </div>
+  <section class="paths-section" aria-label="Learning paths list">
+    @if (filteredPaths().length === 0) {
+    <div class="empty-state" role="status">
+      <p>No learning paths found for the selected difficulty level.</p>
+      @if (selectedDifficulty() !== 'all') {
+      <button (click)="filterByDifficulty('all')">
+        Show All Paths
+      </button>
       }
-    </section>
+    </div>
+    } @else {
+    <div class="paths-grid" role="list" [attr.aria-label]="filteredPaths().length + ' learning paths available'">
+      @for (path of filteredPaths(); track path.id) {
+      <div role="listitem">
+        <app-learning-path-card [path]="path" [enrolled]="isPathEnrolled(path.id)" [progress]="getProgress(path.id)"
+          (enroll)="onEnroll($event)" (unenroll)="openUnenrollModal($event)" (viewDetails)="onViewDetails($event)">
+        </app-learning-path-card>
+      </div>
+      }
+    </div>
+    }
+  </section>
   }
+
+  <app-confirm-modal [isOpen]="showUnenrollModal()" [title]="'Confirm unenrollment'" [message]="selectedPath()?.title
+    ? 'Are you sure you want to unenroll from ' + selectedPath()!.title + '?'
+    : ''" confirmText="Unenroll" cancelText="Cancel" (confirm)="confirmUnenroll()" (cancel)="cancelUnenroll()" />
 </div>
 
 <div class="sr-only" aria-live="polite" aria-atomic="true">
   @if (!loading() && filteredPaths().length > 0) {
-    <span>
-      Showing {{ filteredPaths().length }} learning paths
-    </span>
+  <span>
+    Showing {{ filteredPaths().length }} learning paths
+  </span>
   }
 </div>

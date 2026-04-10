@@ -37,13 +37,6 @@ public class LearnerPathMatchingStrategy implements MatchingStrategy<User, Learn
             }
         }
         
-        int enrollmentCount = path.getEnrollmentCount();
-        if (enrollmentCount < 10) {
-            score += 20.0;
-        } else if (enrollmentCount < 50) {
-            score += 10.0;
-        }
-        
         if (path.getEstimatedDurationHours() != null) {
             if (path.getEstimatedDurationHours() <= 20) {
                 score += 5.0;

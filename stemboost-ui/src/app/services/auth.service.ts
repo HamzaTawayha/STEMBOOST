@@ -1,7 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../environments/environment';
+import { AccessibilitySettings } from './accessibility.service';
 
 export interface LoginRequest {
   email: string;
@@ -25,7 +26,7 @@ export interface User {
   skillLevel?: string;
   goals?: string;
   preferredPacing?: string;
-  accessibilityProfile?: any;
+  accessibilitySettings?: AccessibilitySettings;
   learningPathIds?: number[];
   mentorIds?: number[];
   opportunityIds?: number[];
@@ -33,10 +34,7 @@ export interface User {
 
 export interface AuthResponse {
   token: string;
-  type: string;
-  id: string;
-  name: string;
-  email: string;
+  user: User;
 }
 
 @Injectable({
@@ -46,13 +44,16 @@ export class AuthService {
   private readonly API_URL = `${environment.apiUrl}/auth`;
   private readonly TOKEN_KEY = 'auth_token';
   private readonly USER = "user";
-  
-  currentUser = signal<User | null>(null);
-  isAuthenticated = signal<boolean>(false);
 
-  constructor(private http: HttpClient) {
-    this.loadUserFromStorage();
-  }
+  private readonly http = inject(HttpClient);
+
+  readonly currentUser = signal<User | null>(null);
+  readonly isAuthenticated = signal<boolean>(false);
+  readonly authenticatedUser = computed(() => {
+    const u = this.currentUser();
+    if (!u) throw new Error('Missing authenticated user');
+    return u;
+  });
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.API_URL}/login`, credentials)
@@ -81,32 +82,8 @@ export class AuthService {
 
   private handleAuthSuccess(response: AuthResponse): void {
     localStorage.setItem(this.TOKEN_KEY, response.token);
-    const user: User = {
-      id: response.id,
-      name: response.name,
-      email: response.email,
-      roles: ['ROLE_USER', 'ROLE_LEARNER'],
-      enabled: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-    localStorage.setItem('user', JSON.stringify(user));
+    const user: User = response.user;
     this.currentUser.set(user);
     this.isAuthenticated.set(true);
-  }
-
-  private loadUserFromStorage(): void {
-    const token = this.getToken();
-    const userStr = localStorage.getItem('user');
-    
-    if (token && userStr) {
-      try {
-        const user = JSON.parse(userStr);
-        this.currentUser.set(user);
-        this.isAuthenticated.set(true);
-      } catch (e) {
-        this.logout();
-      }
-    }
   }
 }

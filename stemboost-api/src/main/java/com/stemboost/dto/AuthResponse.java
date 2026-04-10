@@ -1,21 +1,16 @@
 package com.stemboost.dto;
 
-import lombok.AllArgsConstructor;
+import com.stemboost.model.User;
+
 import lombok.Data;
 
 @Data
-@AllArgsConstructor
 public class AuthResponse {
     private String token;
-    private String type = "Bearer";
-    private String id;
-    private String name;
-    private String email;
+    private User user;
 
-    public AuthResponse(String token, String id, String name, String email) {
+    public AuthResponse(String token, User user) {
         this.token = token;
-        this.id = id;
-        this.name = name;
-        this.email = email;
+        this.user = user;
     }
 }

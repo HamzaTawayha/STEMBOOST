@@ -1,4 +1,4 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,12 +12,15 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './sign-up.component.scss',
 })
 export class SignUpComponent {
-  firstName = signal('');
-  lastName = signal('');
-  email = signal('');
-  password = signal('');
-  isLoading = signal(false);
-  errorMessage = signal('');
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+
+  readonly firstName = signal('');
+  readonly lastName = signal('');
+  readonly email = signal('');
+  readonly password = signal('');
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal('');
 
   isFormValid = computed(() => {
     const emailValue = this.email();
@@ -32,11 +35,6 @@ export class SignUpComponent {
       lastNameValue.trim().length > 0
     );
   });
-
-  constructor(
-    private router: Router,
-    private authService: AuthService
-  ) {}
 
     onFirstNameChange(value: string) {
     this.firstName.set(value);

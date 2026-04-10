@@ -1,113 +1,154 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { AccessibilityService } from '../../services/accessibility.service';
-import { UserService } from '../../services/user.service';
+import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
+import { debounceTime, finalize } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+import { AccessibilityService, AccessibilitySettings } from '../../services/accessibility.service';
 import { AuthService } from '../../services/auth.service';
+import { TextToSpeechService } from '../../services/text-to-speech.service';
+import { UserService } from '../../services/user.service';
+import { ConfirmModalComponent } from '../confirm-modal-popup/confirm-modal.component';
 
 @Component({
   selector: 'app-accessibility-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ConfirmModalComponent],
   templateUrl: './accessibility-settings.component.html',
   styleUrls: ['./accessibility-settings.component.scss']
 })
-export class AccessibilitySettingsComponent implements OnInit {
-  settings: any;
-  saving = false;
-  saveMessage = '';
+export class AccessibilitySettingsComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(
-    private accessibilityService: AccessibilityService,
-    private userService: UserService,
-    private authService: AuthService
-  ) {
-    this.settings = this.accessibilityService.settings;
-  }
+  private readonly accessibilityService = inject(AccessibilityService);
+  private readonly userService = inject(UserService);
+  private readonly authService = inject(AuthService);
+  private readonly tts = inject(TextToSpeechService);
 
-  ngOnInit(): void {
-    this.loadUserProfile();
-  }
+  readonly user = this.authService.authenticatedUser;
+  readonly saving = signal(false);
+  readonly saveMessage = signal('');
+  readonly showResetModal = signal(false);
 
-  loadUserProfile(): void {
-    const user = this.authService.currentUser();
-    if (user?.id) {
-      this.userService.getUserById(user.id).subscribe({
-        next: (userData) => {
-          if (userData.accessibilityProfile) {
-            this.accessibilityService.syncWithProfile(userData.accessibilityProfile);
-          }
-        },
-        error: (err) => console.error('Failed to load user profile', err)
+  readonly form = this.fb.nonNullable.group<AccessibilitySettings>({
+    textToSpeech: false,
+    highContrast: false,
+    keyboardNavigation: true,
+    reducedMotion: false,
+    fontSize: 'normal',
+    speechRate: 1,
+    speechPitch: 1,
+    speechVolume: 1
+  });
+  readonly c = this.form.controls;
+
+  constructor() {
+    const settings = this.accessibilityService.load();
+
+    this.form.patchValue(settings, { emitEvent: false });
+    this.accessibilityService.apply(settings);
+
+    let previous = this.form.getRawValue();
+
+    this.form.valueChanges
+      .pipe(
+        debounceTime(150),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        const value = this.form.getRawValue();
+        this.accessibilityService.apply(value);
+
+        this.checkboxChange(value.textToSpeech, previous.textToSpeech, 'text to speech');
+        this.checkboxChange(value.highContrast, previous.highContrast, 'high contrast');
+        this.checkboxChange(value.reducedMotion, previous.reducedMotion, 'reduced motion');
+        this.checkboxChange(value.keyboardNavigation, previous.keyboardNavigation, 'keyboard navigation');
+        this.numberChange(value.speechRate, previous.speechRate, 'speech rate');
+        this.numberChange(value.speechPitch, previous.speechPitch, 'speech pitch');
+        this.numberChange(value.speechVolume * 100, previous.speechVolume * 100, 'speech volume');
+        this.stringChange(value.fontSize, previous.fontSize, 'font size');
+
+        previous = value;
       });
+  }
+
+  private numberChange(value: number, previousValue: number, field: string): void {
+    if (value !== previousValue) {
+      const increaseDecrease = value > previousValue ? 'increased' : 'decreased';
+      this.tts.speak(
+        `${field} ${increaseDecrease} to ${value}`, true
+      );
     }
   }
 
-  toggleTTS(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    this.accessibilityService.updateSettings({ textToSpeech: checked });
-  }
-
-  toggleHighContrast(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    this.accessibilityService.updateSettings({ highContrast: checked });
-  }
-
-  changeFontSize(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value as any;
-    this.accessibilityService.updateSettings({ fontSize: value });
-  }
-
-  toggleReducedMotion(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    this.accessibilityService.updateSettings({ reducedMotion: checked });
-  }
-
-  changeSpeechRate(event: Event): void {
-    const value = parseFloat((event.target as HTMLInputElement).value);
-    this.accessibilityService.updateSettings({ speechRate: value });
-  }
-
-  changeSpeechPitch(event: Event): void {
-    const value = parseFloat((event.target as HTMLInputElement).value);
-    this.accessibilityService.updateSettings({ speechPitch: value });
-  }
-
-  changeSpeechVolume(event: Event): void {
-    const value = parseFloat((event.target as HTMLInputElement).value);
-    this.accessibilityService.updateSettings({ speechVolume: value });
-  }
-
-  saveToProfile(): void {
-    const user = this.authService.currentUser();
-    if (!user?.id) {
-      this.saveMessage = 'Please log in to save settings';
-      return;
+  private checkboxChange(value: boolean, previousVal: boolean, field: string): void {
+    if (value !== previousVal) {
+      this.tts.speak(
+        `${field} ${value ? 'enabled' : 'disabled'}`,
+        true
+      );
     }
-
-    this.saving = true;
-    const profile = this.accessibilityService.getProfileFromSettings();
-
-    this.userService.updateAccessibilityProfile(user.id, profile).subscribe({
-      next: () => {
-        this.saving = false;
-        this.saveMessage = 'Settings saved successfully!';
-        setTimeout(() => this.saveMessage = '', 3000);
-      },
-      error: (err) => {
-        this.saving = false;
-        this.saveMessage = 'Failed to save settings';
-        console.error('Failed to save accessibility profile', err);
-        setTimeout(() => this.saveMessage = '', 3000);
-      }
-    });
   }
 
-  resetSettings(): void {
-    if (confirm('Are you sure you want to reset all accessibility settings to default?')) {
-      this.accessibilityService.reset();
-      this.saveMessage = 'Settings reset to default';
-      setTimeout(() => this.saveMessage = '', 3000);
+  private stringChange(value: string, previousVal: string, field: string): void {
+    if (value !== previousVal) {
+      this.tts.speak(
+        `${field} changed to ${value}`, true
+      );
     }
+  }
+
+  save(): void {
+    const settings = this.form.getRawValue();
+
+    this.saving.set(true);
+
+    this.accessibilityService.save(settings);
+
+    this.userService.updateUser(this.user().id, {
+      accessibilitySettings: settings
+    })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.saving.set(false))
+      )
+      .subscribe({
+        next: () => {
+          this.setMessage('Settings saved successfully!');
+          this.tts.speak('profile saved successfully', true);
+        },
+        error: (err) => {
+          console.error(err);
+          this.setMessage('Failed to save settings');
+          this.tts.speak('failed to update profile', false);
+        }
+      });
+  }
+
+  openResetModal() {
+    this.tts.speak('Are you sure you want to reset settings?', true);
+    this.showResetModal.set(true);
+  }
+
+  cancelReset() {
+    this.tts.speak('cancelling reset to default');
+    this.showResetModal.set(false);
+  }
+
+  confirmReset() {
+    const defaults = this.accessibilityService.reset();
+    this.form.reset(defaults);
+
+    this.tts.speak('Settings reset to default', true);
+    this.showResetModal.set(false);
+  }
+
+  private setMessage(message: string): void {
+    this.saveMessage.set(message);
+
+    setTimeout(() => {
+      this.saveMessage.set('');
+    }, 3000);
   }
 }

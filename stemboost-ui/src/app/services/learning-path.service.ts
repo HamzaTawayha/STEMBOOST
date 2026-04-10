@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
@@ -33,8 +33,7 @@ export interface LearningPath {
 })
 export class LearningPathService {
   private readonly API_URL = `${environment.apiUrl}/learning-paths`;
-
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getAllPaths(): Observable<LearningPath[]> {
     return this.http.get<LearningPath[]>(`${this.API_URL}`);

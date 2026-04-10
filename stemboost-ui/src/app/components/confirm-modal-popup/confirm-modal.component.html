@@ -1,0 +1,23 @@
+@if (isOpen) {
+<div class="backdrop" (click)="onBackdropClick($event)">
+    <div class="modal card" role="dialog" aria-modal="true">
+
+        <h2 class="modal-title">{{ title }}</h2>
+
+        <p class="modal-message text-secondary">
+            {{ message }}
+        </p>
+
+        <div class="modal-actions">
+            <button class="btn-secondary" (click)="onCancel()">
+                {{ cancelText }}
+            </button>
+
+            <button class="btn-primary" (click)="onConfirm()">
+                {{ confirmText }}
+            </button>
+        </div>
+
+    </div>
+</div>
+}

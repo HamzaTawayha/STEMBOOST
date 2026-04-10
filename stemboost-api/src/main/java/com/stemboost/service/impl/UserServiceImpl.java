@@ -71,8 +71,8 @@ public class UserServiceImpl implements UserService {
         user.setGoals(userDetails.getGoals());
         user.setPreferredPacing(userDetails.getPreferredPacing());
         
-        if (userDetails.getAccessibilityProfile() != null) {
-            user.setAccessibilityProfile(userDetails.getAccessibilityProfile());
+        if (userDetails.getAccessibilitySettings() != null) {
+            user.setAccessibilitySettings(userDetails.getAccessibilitySettings());
         }
         
         user.setUpdatedAt(LocalDateTime.now());

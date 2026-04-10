@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { AfterViewInit, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { LearningPathCardComponent } from '../../components/learning-path-card/learning-path-card.component';
@@ -17,7 +17,7 @@ import { catchError, finalize, of } from 'rxjs';
   templateUrl: './my-paths.component.html',
   styleUrls: ['./my-paths.component.scss']
 })
-export class MyPathsComponent implements OnInit {
+export class MyPathsComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly userService = inject(UserService);
   private readonly authService = inject(AuthService);
@@ -32,7 +32,7 @@ export class MyPathsComponent implements OnInit {
   readonly hasPaths = computed(() => this.enrolledPaths().length > 0);
   readonly user = this.authService.currentUser();
 
-  ngOnInit(): void {
+  ngAfterViewInit(): void {
     this.loadEnrolledPaths();
     this.announcePageLoad();
   }
