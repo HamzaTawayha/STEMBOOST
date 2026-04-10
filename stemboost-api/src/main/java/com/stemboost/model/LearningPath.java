@@ -29,9 +29,6 @@ public class LearningPath {
     private Integer estimatedDurationHours;
 
     @Setter(AccessLevel.NONE)
-    private List<String> assessmentIds = new ArrayList<>();
-
-    @Setter(AccessLevel.NONE)
     private List<String> skills = new ArrayList<>();
 
     @Setter(AccessLevel.NONE)
@@ -68,25 +65,8 @@ public class LearningPath {
         this.estimatedDurationHours = estimatedDurationHours;
     }
 
-    public List<String> getAssessmentIds() {
-        return Collections.unmodifiableList(assessmentIds);
-    }
-
     public List<String> getSkills() {
         return Collections.unmodifiableList(skills);
-    }
-
-    public void addAssessment(String assessmentId) {
-        if (assessmentId == null) {
-            throw new IllegalArgumentException("Assessment ID cannot be null");
-        }
-        if (!assessmentIds.contains(assessmentId)) {
-            assessmentIds.add(assessmentId);
-        }
-    }
-
-    public void removeAssessment(String assessmentId) {
-        assessmentIds.remove(assessmentId);
     }
 
     public void addSkill(String skill) {

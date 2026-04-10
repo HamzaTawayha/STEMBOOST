@@ -11,6 +11,10 @@ export interface Module {
   topics: string[];
   learningOutcomes: string[];
   estimatedDurationHours?: number;
+  isAssessment?: boolean;
+  contentType?: 'PDF' | 'VIDEO' | 'TEXT' | 'LINK';
+  contentUrl?: string;
+  pageRange?: string;
 }
 
 export interface LearningPath {

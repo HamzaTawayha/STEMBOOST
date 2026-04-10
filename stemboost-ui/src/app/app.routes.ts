@@ -25,6 +25,11 @@ export const routes: Routes = [
     canActivate: [authGuard, learnerGuard]
   },
   {
+    path: 'paths/:id',
+    loadComponent: () => import('./pages/path-detail/path-detail.component').then(m => m.PathDetailComponent),
+    canActivate: [authGuard, learnerGuard]
+  },
+  {
     path: 'profile',
     loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent),
     canActivate: [authGuard, learnerGuard]

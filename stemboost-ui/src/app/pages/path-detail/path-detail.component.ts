@@ -1,0 +1,196 @@
+import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { LearningPath, LearningPathService, Module } from '../../services/learning-path.service';
+import { LearningPathProgress, LearningPathProgressService } from '../../services/learning-path-progress.service';
+import { AuthService } from '../../services/auth.service';
+import { TextToSpeechService } from '../../services/text-to-speech.service';
+import { PdfViewerModalComponent } from '../../components/pdf-viewer-modal/pdf-viewer-modal.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, finalize, of } from 'rxjs';
+
+@Component({
+  selector: 'app-path-detail',
+  standalone: true,
+  imports: [CommonModule, PdfViewerModalComponent],
+  templateUrl: './path-detail.component.html',
+  styleUrls: ['./path-detail.component.scss']
+})
+export class PathDetailComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly pathService = inject(LearningPathService);
+  private readonly progressService = inject(LearningPathProgressService);
+  private readonly authService = inject(AuthService);
+  private readonly tts = inject(TextToSpeechService);
+
+  readonly path = signal<LearningPath | null>(null);
+  readonly progress = signal<LearningPathProgress | null>(null);
+  readonly loading = signal(true);
+  readonly error = signal('');
+  readonly user = this.authService.authenticatedUser;
+  readonly showPdfViewer = signal(false);
+  readonly selectedModule = signal<Module | null>(null);
+
+  ngOnInit(): void {
+    const pathId = this.route.snapshot.paramMap.get('id');
+    if (pathId) {
+      this.loadPathDetails(+pathId);
+    }
+  }
+
+  loadPathDetails(pathId: number): void {
+    this.loading.set(true);
+    this.error.set('');
+
+    this.pathService.getPathById(pathId)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => {
+          this.error.set('Failed to load learning path');
+          this.tts.speak('Failed to load learning path', true);
+          return of(null);
+        }),
+        finalize(() => this.loading.set(false))
+      )
+      .subscribe(path => {
+        if (path) {
+          this.path.set(path);
+          this.tts.speak(`Loaded ${path.title}. ${path.modules?.length || 0} modules available.`, true);
+          
+          if (this.user()?.id) {
+            this.loadProgress(this.user()!.id, pathId);
+          }
+        }
+      });
+  }
+
+  loadProgress(userId: string, pathId: number): void {
+    this.progressService.getProgressByUserAndPath(userId, pathId)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => of(null))
+      )
+      .subscribe(progress => {
+        if (progress) {
+          this.progress.set(progress);
+        }
+      });
+  }
+
+  isModuleCompleted(moduleId: string): boolean {
+    const prog = this.progress();
+    return prog ? prog.completedModuleIds.includes(moduleId) : false;
+  }
+
+  isModuleLocked(module: Module): boolean {
+    const currentPath = this.path();
+    if (!currentPath?.modules) return false;
+    
+    const moduleIndex = currentPath.modules.findIndex(m => m.id === module.id);
+    if (moduleIndex === 0) return false;
+    
+    const previousModule = currentPath.modules[moduleIndex - 1];
+    return !this.isModuleCompleted(previousModule.id);
+  }
+
+  toggleModuleComplete(module: Module, event: Event): void {
+    event.stopPropagation();
+    
+    if (!this.path()?.id) return;
+
+    const isCompleted = this.isModuleCompleted(module.id);
+    const action = isCompleted ? 'uncompleteModule' : 'completeModule';
+
+    this.progressService[action](this.user().id, this.path()!.id, module.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updatedProgress) => {
+          this.progress.set(updatedProgress);
+          this.tts.speak(
+            isCompleted 
+              ? `Unmarked ${module.title} as complete` 
+              : `Marked ${module.title} as complete`,
+            true
+          );
+        },
+        error: () => {
+          this.tts.speak('Failed to update progress', true);
+        }
+      });
+  }
+
+  onModuleClick(module: Module): void {
+    if (this.isModuleLocked(module)) {
+      this.tts.speak('This module is locked. Complete the previous module first.', true);
+      return;
+    }
+
+    if (module.contentUrl) {
+      this.openModuleContent(module);
+    } else {
+      this.tts.speak(`${module.title}. No content available yet.`, true);
+    }
+  }
+
+  openModuleContent(module: Module): void {
+    if (!module.contentUrl) return;
+
+    if (module.contentType === 'PDF') {
+      // Open PDF in modal viewer
+      this.selectedModule.set(module);
+      this.showPdfViewer.set(true);
+      this.tts.speak(`Opening ${module.title} in PDF viewer`, true);
+    } else if (module.contentType === 'VIDEO') {
+      this.tts.speak(`Opening video for ${module.title}`, true);
+      window.open(module.contentUrl, '_blank');
+    } else {
+      // For TEXT and LINK types, open in new tab
+      window.open(module.contentUrl, '_blank');
+    }
+  }
+
+  closePdfViewer(): void {
+    this.showPdfViewer.set(false);
+    this.selectedModule.set(null);
+  }
+
+  getStartPage(module: Module): number {
+    if (!module.pageRange) return 1;
+    const match = module.pageRange.match(/^(\d+)/);
+    return match ? parseInt(match[1], 10) : 1;
+  }
+
+  getProgressPercentage(): number {
+    const prog = this.progress();
+    if (!prog || !prog.totalModules) return 0;
+    return Math.round((prog.completedModuleIds.length / prog.totalModules) * 100);
+  }
+
+  getCompletedCount(): number {
+    return this.progress()?.completedModuleIds.length || 0;
+  }
+
+  getTotalModules(): number {
+    return this.path()?.modules?.length || 0;
+  }
+
+  goBack(): void {
+    this.router.navigate(['/my-paths']);
+  }
+
+  announceModule(module: Module): void {
+    const locked = this.isModuleLocked(module);
+    const completed = this.isModuleCompleted(module.id);
+    const status = locked ? 'Locked' : completed ? 'Completed' : 'Available';
+    const content = module.contentUrl 
+      ? `Content: ${module.contentType}${module.pageRange ? ', pages ' + module.pageRange : ''}` 
+      : 'No content available';
+    
+    this.tts.speak(
+      `Module ${module.orderIndex}: ${module.title}. ${status}. ${module.description}. ${content}`,
+      false
+    );
+  }
+}

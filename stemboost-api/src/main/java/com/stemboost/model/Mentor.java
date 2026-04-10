@@ -18,7 +18,7 @@ import java.util.List;
 public class Mentor {
 
     @Id
-    private Long id;
+    private String id;
 
     @Setter(AccessLevel.NONE)
     private String name;

@@ -29,7 +29,17 @@ public class Module {
     @Setter(AccessLevel.NONE)
     private List<String> learningOutcomes = new ArrayList<>();
 
+    @Setter(AccessLevel.NONE)
     private Integer estimatedDurationHours;
+
+    @Setter(AccessLevel.NONE)
+    private boolean isAssessment = false;
+
+    private String contentType;
+    
+    private String contentUrl;
+    
+    private String pageRange;
 
     public Module(String id, String title, String description, Integer orderIndex) {
         this.id = id;
@@ -71,5 +81,21 @@ public class Module {
 
     public void removeLearningOutcome(String outcome) {
         learningOutcomes.remove(outcome);
+    }
+    
+    public boolean hasContent() {
+        return contentUrl != null && !contentUrl.trim().isEmpty();
+    }
+    
+    public boolean isPdfContent() {
+        return "PDF".equalsIgnoreCase(contentType);
+    }
+    
+    public boolean isVideoContent() {
+        return "VIDEO".equalsIgnoreCase(contentType);
+    }
+    
+    public boolean isTextContent() {
+        return "TEXT".equalsIgnoreCase(contentType);
     }
 }

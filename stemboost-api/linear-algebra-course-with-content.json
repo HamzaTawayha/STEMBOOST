@@ -6,7 +6,6 @@
   "estimatedDurationHours": 200,
   "durationWeeks": 6,
   "courseGoals": "Understand vectors and linear structure conceptually; Develop intuition for linear transformations; Interpret geometric ideas without reliance on visual diagrams; Build mathematical reasoning skills in an accessible format",
-  "assessmentIds": [],
   "skills": [
     "Linear Algebra",
     "Abstract Reasoning",
@@ -39,7 +38,11 @@
         "Geometric interpretation without visual dependence"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "1-25"
     },
     {
       "id": "module-2",
@@ -53,7 +56,11 @@
         "Column space and null space"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "26-50"
     },
     {
       "id": "module-3",
@@ -67,7 +74,11 @@
         "Uniqueness of representation"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "51-75"
     },
     {
       "id": "module-4",
@@ -81,7 +92,11 @@
         "Coordinate transformations"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "76-100"
     },
     {
       "id": "module-5",
@@ -95,7 +110,11 @@
         "Invertible transformations"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "101-130"
     },
     {
       "id": "module-6",
@@ -109,7 +128,11 @@
         "Applications and examples"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "131-155"
     },
     {
       "id": "module-7",
@@ -123,7 +146,11 @@
         "Applications of eigenvalues"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "156-185"
     },
     {
       "id": "module-8",
@@ -137,7 +164,11 @@
         "Gram-Schmidt process"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "186-215"
     },
     {
       "id": "module-9",
@@ -151,7 +182,11 @@
         "Applications"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "216-240"
     },
     {
       "id": "module-10",
@@ -165,7 +200,11 @@
         "Computational considerations"
       ],
       "learningOutcomes": [],
-      "estimatedDurationHours": 20
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/path/to/linear-algebra-textbook.pdf",
+      "pageRange": "241-270"
     }
   ]
 }

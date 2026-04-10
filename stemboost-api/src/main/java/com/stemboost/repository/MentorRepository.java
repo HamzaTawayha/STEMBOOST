@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface MentorRepository extends MongoRepository<Mentor, Long> {
+public interface MentorRepository extends MongoRepository<Mentor, String> {
     List<Mentor> findByTrainedInAccessibility(Boolean trained);
 }
