@@ -15,9 +15,7 @@ export class PdfViewerModalComponent {
   private readonly tts = inject(TextToSpeechService);
 
   readonly isOpen = input(false);
-  readonly pdfUrl = input('');
   readonly module = input<Module | null>(null);
-  readonly startPage = input(1);
   @Output() close = new EventEmitter<void>();
 
   readonly currentPage = signal(1);
@@ -27,6 +25,35 @@ export class PdfViewerModalComponent {
   readonly error = signal('');
   readonly pageText = signal('');
   readonly isReading = signal(false);
+  readonly pdfUrl = computed(() => this.module()?.contentUrl ?? null);
+  readonly parsedPageRange = computed(() => {
+    const range = this.module()?.pageRange;
+    if (!range) return { start: 1, end: null };
+
+    // Normalize different dash types to "-"
+    const normalized = range.replace(/[–—]/g, '-');
+
+    const [startStr, endStr] = normalized.split('-').map(s => s.trim());
+
+    const start = Number(startStr);
+    const end = Number(endStr);
+
+    return {
+      start: isNaN(start) ? 1 : start,
+      end: isNaN(end) ? null : end
+    };
+  });
+  readonly pageBounds = computed(() => {
+    const total = this.totalPages();
+    const { start, end } = this.parsedPageRange();
+
+    if (!total) return { start: 1, end: 1 };
+
+    const safeStart = this.clamp(start, 1, total);
+    const safeEnd = this.clamp(end ?? total, safeStart, total);
+
+    return { start: safeStart, end: safeEnd };
+  });
 
   private readonly openEffect = effect(() => {
     if (this.isOpen() && this.pdfUrl()) {
@@ -36,7 +63,7 @@ export class PdfViewerModalComponent {
 
   readonly scaleToPercentage = computed(() => {
     const roundedScale = Math.round(this.scale() * 100);
-    return `${roundedScale}%`;
+    return `${roundedScale}`;
   });
 
 
@@ -49,19 +76,18 @@ export class PdfViewerModalComponent {
     this.error.set('');
 
     try {
-      console.log('we here');
       pdfjsLib.GlobalWorkerOptions.workerSrc = '/assets/pdf.worker.min.mjs';
-      console.log(this.pdfUrl);
-      const loadingTask = pdfjsLib.getDocument(this.pdfUrl());
+      const pdfUrl = this.pdfUrl()!;
+      const loadingTask = pdfjsLib.getDocument(pdfUrl);
       this.pdfDoc = await loadingTask.promise;
 
       this.totalPages.set(this.pdfDoc.numPages);
+      const startPage = this.pageBounds().start;
+      this.currentPage.set(startPage);
 
-      if (this.startPage && this.startPage <= this.pdfDoc.numPages) {
-        this.currentPage.set(this.startPage());
-      }
-
-      await this.renderPage(this.currentPage());
+      requestAnimationFrame(() => {
+        this.renderPage(this.currentPage());
+      });
       this.loading.set(false);
 
       this.tts.speak(
@@ -127,11 +153,15 @@ export class PdfViewerModalComponent {
   }
 
   async nextPage(): Promise<void> {
-    if (this.currentPage() < this.totalPages()) {
+    if (this.currentPage() < this.pageBounds().end) {
       const newPage = this.currentPage() + 1;
       this.currentPage.set(newPage);
       await this.renderPage(newPage);
-      this.tts.speak(`Page ${newPage}`, true);
+      if (newPage === this.pageBounds().end) {
+        this.tts.speak('You have reached the end of this module', true);
+      } else {
+        this.tts.speak(`Page ${newPage}`, true);
+      }
     }
   }
 
@@ -145,7 +175,7 @@ export class PdfViewerModalComponent {
   }
 
   async goToPage(page: number): Promise<void> {
-    if (page >= 1 && page <= this.totalPages()) {
+    if (page >= 1 && page <= this.pageBounds().end) {
       this.currentPage.set(page);
       await this.renderPage(page);
       this.tts.speak(`Navigated to page ${page}`, true);
@@ -199,7 +229,7 @@ export class PdfViewerModalComponent {
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (!this.isOpen) return;
+    if (!this.isOpen()) return;
 
     switch (event.key) {
       case 'ArrowRight':
@@ -235,5 +265,9 @@ export class PdfViewerModalComponent {
         this.readCurrentPage();
         break;
     }
+  }
+
+  private clamp(value: number, min: number, max: number): number {
+    return Math.min(Math.max(value, min), max);
   }
 }

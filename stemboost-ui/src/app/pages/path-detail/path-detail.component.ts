@@ -170,12 +170,6 @@ export class PathDetailComponent implements OnInit {
     this.selectedModule.set(null);
   }
 
-  getStartPage(module: Module): number {
-    if (!module.pageRange) return 1;
-    const match = module.pageRange.match(/^(\d+)/);
-    return match ? parseInt(match[1], 10) : 1;
-  }
-
   getProgressPercentage(): number {
     const prog = this.progress();
     if (!prog || !prog.totalModules) return 0;

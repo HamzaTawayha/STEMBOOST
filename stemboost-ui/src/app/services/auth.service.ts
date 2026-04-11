@@ -51,7 +51,7 @@ export class AuthService {
   private readonly learningPathService = inject(LearningPathService);
 
   readonly currentUser = signal<User | null>(null);
-  readonly isAuthenticated = signal<boolean>(false);
+  readonly isAuthenticated = computed(() => !!this.currentUser());
   readonly authenticatedUser = computed(() => {
     const u = this.currentUser();
     if (!u) throw new Error('Missing authenticated user');
@@ -90,7 +90,6 @@ export class AuthService {
     const user: User = response.user;
     this.currentUser.set(user);
     this.accessibilityService.save(user.accessibilitySettings);
-    this.isAuthenticated.set(true);
   }
 
   private clearSessionStorage(): void {
@@ -102,6 +101,5 @@ export class AuthService {
     this.accessibilityService.reset();
     this.learningPathService.clearPaths();
     this.currentUser.set(null);
-    this.isAuthenticated.set(false);
   }
 }

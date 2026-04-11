@@ -175,8 +175,6 @@
   <app-pdf-viewer-modal
     [isOpen]="showPdfViewer()"
     [module]="selectedModule()"
-    [pdfUrl]="selectedModule()?.contentUrl || ''"
-    [startPage]="selectedModule() ? getStartPage(selectedModule()!) : 1"
     (close)="closePdfViewer()">
   </app-pdf-viewer-modal>
 </div>
