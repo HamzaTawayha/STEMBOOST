@@ -6,7 +6,7 @@ import { environment } from '../environments/environment';
 export interface LearningPathProgress {
   id: string;
   userId: string;
-  learningPathId: number;
+  learningPathId: string;
   completedModuleIds: string[];
   totalModules: number;
   enrollmentDate: string;
@@ -22,7 +22,7 @@ export class LearningPathProgressService {
   private readonly API_URL = `${environment.apiUrl}/learning-path-progress`;
   private readonly http = inject(HttpClient);
 
-  getProgressByUserAndPath(userId: string, pathId: number): Observable<LearningPathProgress> {
+  getProgressByUserAndPath(userId: string, pathId: string): Observable<LearningPathProgress> {
     return this.http.get<LearningPathProgress>(`${this.API_URL}/user/${userId}/path/${pathId}`);
   }
 
@@ -30,20 +30,20 @@ export class LearningPathProgressService {
     return this.http.get<LearningPathProgress[]>(`${this.API_URL}/user/${userId}`);
   }
 
-  getAllProgressForPath(pathId: number): Observable<LearningPathProgress[]> {
+  getAllProgressForPath(pathId: string): Observable<LearningPathProgress[]> {
     return this.http.get<LearningPathProgress[]>(`${this.API_URL}/path/${pathId}`);
   }
 
-  completeModule(userId: string, pathId: number, moduleId: string): Observable<LearningPathProgress> {
+  completeModule(progressId: string, moduleId: string): Observable<LearningPathProgress> {
     return this.http.post<LearningPathProgress>(
-      `${this.API_URL}/user/${userId}/path/${pathId}/module/${moduleId}/complete`,
+      `${this.API_URL}/progress/${progressId}/module/${moduleId}/complete`,
       {}
     );
   }
 
-  uncompleteModule(userId: string, pathId: number, moduleId: string): Observable<LearningPathProgress> {
+  uncompleteModule(progressId: string, moduleId: string): Observable<LearningPathProgress> {
     return this.http.post<LearningPathProgress>(
-      `${this.API_URL}/user/${userId}/path/${pathId}/module/${moduleId}/uncomplete`,
+      `${this.API_URL}/progress/${progressId}/module/${moduleId}/uncomplete`,
       {}
     );
   }

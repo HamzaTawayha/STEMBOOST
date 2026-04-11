@@ -1,9 +1,12 @@
 package com.stemboost.service.impl;
 
+import com.stemboost.exceptions.EntityNotFoundException;
 import com.stemboost.model.Mentor;
 import com.stemboost.repository.MentorRepository;
 import com.stemboost.service.MentorService;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,14 +16,10 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class MentorServiceImpl implements MentorService {
 
     private final MentorRepository mentorRepository;
-
-    @Autowired
-    public MentorServiceImpl(MentorRepository mentorRepository) {
-        this.mentorRepository = mentorRepository;
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -30,8 +29,9 @@ public class MentorServiceImpl implements MentorService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Mentor> getMentorById(Long id) {
-        return mentorRepository.findById(id);
+    public Mentor findById(String id) {
+        return mentorRepository.findById(id)
+            .orElseThrow(() -> new EntityNotFoundException(id));
     }
 
     @Override
@@ -54,7 +54,8 @@ public class MentorServiceImpl implements MentorService {
     }
 
     @Override
-    public Mentor updateMentor(Long id, Mentor mentorDetails) {
+    public Mentor updateMentor(final Mentor mentorDetails) {
+        final String id = mentorDetails.getId();
         Mentor mentor = mentorRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Mentor not found with id: " + id));
         
@@ -68,14 +69,14 @@ public class MentorServiceImpl implements MentorService {
     }
 
     @Override
-    public void deleteMentor(Long id) {
+    public void deleteMentor(String id) {
         Mentor mentor = mentorRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Mentor not found with id: " + id));
         mentorRepository.delete(mentor);
     }
 
     @Override
-    public void addSpecialization(Long mentorId, String specialization) {
+    public void addSpecialization(String mentorId, String specialization) {
         Mentor mentor = mentorRepository.findById(mentorId)
                 .orElseThrow(() -> new IllegalArgumentException("Mentor not found"));
         
@@ -84,7 +85,7 @@ public class MentorServiceImpl implements MentorService {
     }
 
     @Override
-    public void removeSpecialization(Long mentorId, String specialization) {
+    public void removeSpecialization(String mentorId, String specialization) {
         Mentor mentor = mentorRepository.findById(mentorId)
                 .orElseThrow(() -> new IllegalArgumentException("Mentor not found"));
         

@@ -2,23 +2,24 @@ package com.stemboost.service;
 
 import com.stemboost.model.LearningPath;
 import java.util.List;
-import java.util.Optional;
 
 public interface LearningPathService {
+
+    LearningPath findById(String pathId);
+
+    boolean assertExists(String pathId);
     
     List<LearningPath> getAllLearningPaths();
-    
-    Optional<LearningPath> getLearningPathById(Long id);
-    
+        
     List<LearningPath> getLearningPathsByDifficulty(String level);
     
     LearningPath createLearningPath(LearningPath learningPath);
     
-    LearningPath updateLearningPath(Long id, LearningPath pathDetails);
+    LearningPath updateLearningPath(String id, LearningPath pathDetails);
     
-    void deleteLearningPath(Long id);
+    void deleteLearningPath(String id);
     
-    void addSkillToPath(Long pathId, String skill);
+    void addSkillToPath(String pathId, String skill);
     
-    void removeSkillFromPath(Long pathId, String skill);
+    void removeSkillFromPath(String pathId, String skill);
 }

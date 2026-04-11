@@ -2,13 +2,12 @@ package com.stemboost.service;
 
 import com.stemboost.model.Mentor;
 import java.util.List;
-import java.util.Optional;
 
 public interface MentorService {
     
     List<Mentor> getAllMentors();
     
-    Optional<Mentor> getMentorById(Long id);
+    Mentor findById(String id);
     
     List<Mentor> getAccessibilityTrainedMentors();
     
@@ -16,11 +15,11 @@ public interface MentorService {
     
     Mentor createMentor(Mentor mentor);
     
-    Mentor updateMentor(Long id, Mentor mentorDetails);
+    Mentor updateMentor(Mentor mentorDetails);
     
-    void deleteMentor(Long id);
+    void deleteMentor(String id);
     
-    void addSpecialization(Long mentorId, String specialization);
+    void addSpecialization(String mentorId, String specialization);
     
-    void removeSpecialization(Long mentorId, String specialization);
+    void removeSpecialization(String mentorId, String specialization);
 }

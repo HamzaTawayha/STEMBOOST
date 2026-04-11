@@ -30,8 +30,8 @@ export class AllPathsComponent implements AfterViewInit {
   readonly progressService = inject(LearningPathProgressService);
 
   readonly paths = signal<LearningPath[]>([]);
-  readonly enrolledPathIds = signal<Set<number>>(new Set());
-  readonly progressMap = signal<Map<number, LearningPathProgress>>(new Map());
+  readonly enrolledPathIds = signal<Set<string>>(new Set());
+  readonly progressMap = signal<Map<string, LearningPathProgress>>(new Map());
   readonly loading = signal(false);
   readonly userChangedFilter = signal(false);
   readonly error = signal('');
@@ -152,7 +152,7 @@ export class AllPathsComponent implements AfterViewInit {
     this.router.navigate(['/paths', path.id]);
   }
 
-  isPathEnrolled(pathId: number): boolean {
+  isPathEnrolled(pathId: string): boolean {
     return this.enrolledPathIds().has(pathId);
   }
 
@@ -163,13 +163,13 @@ export class AllPathsComponent implements AfterViewInit {
         catchError(() => of([]))
       )
       .subscribe(progressList => {
-        const map = new Map<number, LearningPathProgress>();
+        const map = new Map<string, LearningPathProgress>();
         progressList.forEach(p => map.set(p.learningPathId, p));
         this.progressMap.set(map);
       });
   }
 
-  getProgress(pathId: number): LearningPathProgress | undefined {
+  getProgress(pathId: string): LearningPathProgress | undefined {
     return this.progressMap().get(pathId);
   }
 }

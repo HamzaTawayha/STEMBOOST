@@ -86,13 +86,15 @@ export class ProfileComponent implements AfterViewInit {
   saveProfile(): void {
     this.saving.set(true);
 
-    this.userService.updateUser(this.user().id, this.form.getRawValue())
-      .pipe(
-        finalize(() => {
-          this.saving.set(false);
-          this.editing.set(false);
-        })
-      )
+    this.userService.updateUser({
+      id: this.user().id,
+      ...this.form.getRawValue()
+    }).pipe(
+      finalize(() => {
+        this.saving.set(false);
+        this.editing.set(false);
+      })
+    )
       .subscribe({
         next: (updatedUser: User) => {
           this.authService.currentUser.set(updatedUser);

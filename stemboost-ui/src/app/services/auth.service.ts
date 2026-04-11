@@ -2,7 +2,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../environments/environment';
-import { AccessibilitySettings } from './accessibility.service';
+import { AccessibilityService, AccessibilitySettings } from './accessibility.service';
+import { LearningPathService } from './learning-path.service';
 
 export interface LoginRequest {
   email: string;
@@ -27,9 +28,9 @@ export interface User {
   goals?: string;
   preferredPacing?: string;
   accessibilitySettings?: AccessibilitySettings;
-  learningPathIds?: number[];
-  mentorIds?: number[];
-  opportunityIds?: number[];
+  learningPathIds?: string[];
+  mentorIds?: string[];
+  opportunityIds?: string[];
 }
 
 export interface AuthResponse {
@@ -46,6 +47,8 @@ export class AuthService {
   private readonly USER = "user";
 
   private readonly http = inject(HttpClient);
+  private readonly accessibilityService = inject(AccessibilityService);
+  private readonly learningPathService = inject(LearningPathService);
 
   readonly currentUser = signal<User | null>(null);
   readonly isAuthenticated = signal<boolean>(false);
@@ -70,20 +73,35 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.USER);
-    this.currentUser.set(null);
-    this.isAuthenticated.set(false);
+    this.clearSessionStorage();
+    this.resetAppState();
   }
 
   getToken(): string | null {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
+  patchUser(partial: Partial<User>): void {
+    this.currentUser.update(u => u ? { ...u, ...partial } : u);
+  }
+
   private handleAuthSuccess(response: AuthResponse): void {
     localStorage.setItem(this.TOKEN_KEY, response.token);
     const user: User = response.user;
     this.currentUser.set(user);
+    this.accessibilityService.save(user.accessibilitySettings);
     this.isAuthenticated.set(true);
+  }
+
+  private clearSessionStorage(): void {
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.USER);
+  }
+
+  private resetAppState(): void {
+    this.accessibilityService.reset();
+    this.learningPathService.clearPaths();
+    this.currentUser.set(null);
+    this.isAuthenticated.set(false);
   }
 }

@@ -1,11 +1,11 @@
 package com.stemboost.controller;
 
 import com.stemboost.model.User;
-import com.stemboost.model.LearningPath;
-import com.stemboost.model.Mentor;
-import com.stemboost.model.Opportunity;
+import com.stemboost.service.EnrollmentService;
 import com.stemboost.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,31 +13,20 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users")
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
-
-    @Autowired
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
+    private final EnrollmentService enrollmentService;
 
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable String id) {
-        return userService.getUserById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(userService.findById(id));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable String id, @RequestBody User userDetails) {
-        try {
-            User updatedUser = userService.updateUser(id, userDetails);
-            return ResponseEntity.ok(updatedUser);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
-        }
+    @PutMapping()
+    public ResponseEntity<User> updateProfile(@RequestBody User userDetails) {
+        return ResponseEntity.ok(userService.updateUser(userDetails));
     }
 
     @DeleteMapping("/{id}")
@@ -51,9 +40,9 @@ public class UserController {
     }
 
     @PostMapping("/{userId}/learning-paths/{pathId}")
-    public ResponseEntity<Void> enrollInLearningPath(@PathVariable String userId, @PathVariable Long pathId) {
+    public ResponseEntity<Void> enrollInLearningPath(@PathVariable String userId, @PathVariable String pathId) {
         try {
-            userService.enrollInLearningPath(userId, pathId);
+            enrollmentService.enrollInLearningPath(userId, pathId);
             return ResponseEntity.ok().build();
         } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().build();
@@ -61,9 +50,9 @@ public class UserController {
     }
 
     @DeleteMapping("/{userId}/learning-paths/{pathId}")
-    public ResponseEntity<Void> unenrollFromLearningPath(@PathVariable String userId, @PathVariable Long pathId) {
+    public ResponseEntity<Void> unenrollFromLearningPath(@PathVariable String userId, @PathVariable String pathId) {
         try {
-            userService.unenrollFromLearningPath(userId, pathId);
+            enrollmentService.unenrollFromLearningPath(userId, pathId);
             return ResponseEntity.ok().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
@@ -71,7 +60,7 @@ public class UserController {
     }
 
     @PostMapping("/{userId}/mentors/{mentorId}")
-    public ResponseEntity<Void> assignMentor(@PathVariable String userId, @PathVariable Long mentorId) {
+    public ResponseEntity<Void> assignMentor(@PathVariable String userId, @PathVariable String mentorId) {
         try {
             userService.assignMentor(userId, mentorId);
             return ResponseEntity.ok().build();
@@ -81,7 +70,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{userId}/mentors/{mentorId}")
-    public ResponseEntity<Void> removeMentor(@PathVariable String userId, @PathVariable Long mentorId) {
+    public ResponseEntity<Void> removeMentor(@PathVariable String userId, @PathVariable String mentorId) {
         try {
             userService.removeMentor(userId, mentorId);
             return ResponseEntity.ok().build();
@@ -91,7 +80,7 @@ public class UserController {
     }
 
     @PostMapping("/{userId}/opportunities/{opportunityId}")
-    public ResponseEntity<Void> applyToOpportunity(@PathVariable String userId, @PathVariable Long opportunityId) {
+    public ResponseEntity<Void> applyToOpportunity(@PathVariable String userId, @PathVariable String opportunityId) {
         try {
             userService.applyToOpportunity(userId, opportunityId);
             return ResponseEntity.ok().build();
@@ -101,7 +90,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{userId}/opportunities/{opportunityId}")
-    public ResponseEntity<Void> withdrawFromOpportunity(@PathVariable String userId, @PathVariable Long opportunityId) {
+    public ResponseEntity<Void> withdrawFromOpportunity(@PathVariable String userId, @PathVariable String opportunityId) {
         try {
             userService.withdrawFromOpportunity(userId, opportunityId);
             return ResponseEntity.ok().build();
@@ -111,38 +100,22 @@ public class UserController {
     }
 
     @GetMapping("/{id}/enrolled-paths")
-    public ResponseEntity<List<LearningPath>> getEnrolledPaths(@PathVariable String id) {
-        try {
-            return ResponseEntity.ok(userService.getEnrolledPaths(id));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<List<String>> getEnrolledPaths(@PathVariable String id) {
+        return ResponseEntity.ok(userService.getEnrolledPathIds(id));
     }
 
     @GetMapping("/{id}/recommended-paths")
-    public ResponseEntity<List<LearningPath>> getRecommendedPaths(@PathVariable String id) {
-        try {
-            return ResponseEntity.ok(userService.getRecommendedPaths(id));
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<String> getRecommendedPaths(@PathVariable String id) {
+        return ResponseEntity.ok("ok");
     }
 
     @GetMapping("/{id}/compatible-mentors")
-    public ResponseEntity<List<Mentor>> getCompatibleMentors(@PathVariable String id) {
-        try {
-            return ResponseEntity.ok(userService.getCompatibleMentors(id));
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<String> getCompatibleMentors(@PathVariable String id) {
+        return ResponseEntity.ok("ok");
     }
 
     @GetMapping("/{id}/compatible-opportunities")
-    public ResponseEntity<List<Opportunity>> getCompatibleOpportunities(@PathVariable String id) {
-        try {
-            return ResponseEntity.ok(userService.getCompatibleOpportunities(id));
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<String> getCompatibleOpportunities(@PathVariable String id) {
+        return ResponseEntity.ok("ok");
     }
 }

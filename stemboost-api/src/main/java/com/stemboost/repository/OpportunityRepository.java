@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface OpportunityRepository extends MongoRepository<Opportunity, Long> {
+public interface OpportunityRepository extends MongoRepository<Opportunity, String> {
     List<Opportunity> findByAccessibilitySupportedTrue();
     List<Opportunity> findByType(Opportunity.OpportunityType type);
 }

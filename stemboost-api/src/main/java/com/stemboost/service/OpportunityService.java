@@ -2,13 +2,12 @@ package com.stemboost.service;
 
 import com.stemboost.model.Opportunity;
 import java.util.List;
-import java.util.Optional;
 
 public interface OpportunityService {
     
     List<Opportunity> getAllOpportunities();
     
-    Optional<Opportunity> getOpportunityById(Long id);
+    Opportunity findById(String id);
     
     List<Opportunity> getAccessibleOpportunities();
     
@@ -18,11 +17,11 @@ public interface OpportunityService {
     
     Opportunity createOpportunity(Opportunity opportunity);
     
-    Opportunity updateOpportunity(Long id, Opportunity opportunityDetails);
+    Opportunity updateOpportunity(String id, Opportunity opportunityDetails);
     
-    void deleteOpportunity(Long id);
+    void deleteOpportunity(String id);
     
-    void addRequiredSkill(Long opportunityId, String skill);
+    void addRequiredSkill(String opportunityId, String skill);
     
-    void removeRequiredSkill(Long opportunityId, String skill);
+    void removeRequiredSkill(String opportunityId, String skill);
 }

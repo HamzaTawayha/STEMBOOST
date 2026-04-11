@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, signal, computed, inject } from '@angular/core';
+import { Component, Output, EventEmitter, signal, computed, inject, effect, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TextToSpeechService } from '../../services/text-to-speech.service';
 import { Module } from '../../services/learning-path.service';
@@ -11,13 +11,13 @@ import * as pdfjsLib from 'pdfjs-dist';
   templateUrl: './pdf-viewer-modal.component.html',
   styleUrls: ['./pdf-viewer-modal.component.scss']
 })
-export class PdfViewerModalComponent implements OnInit {
+export class PdfViewerModalComponent {
   private readonly tts = inject(TextToSpeechService);
 
-  @Input() isOpen = false;
-  @Input() module: Module | null = null;
-  @Input() pdfUrl = '';
-  @Input() startPage = 1;
+  readonly isOpen = input(false);
+  readonly pdfUrl = input('');
+  readonly module = input<Module | null>(null);
+  readonly startPage = input(1);
   @Output() close = new EventEmitter<void>();
 
   readonly currentPage = signal(1);
@@ -28,37 +28,37 @@ export class PdfViewerModalComponent implements OnInit {
   readonly pageText = signal('');
   readonly isReading = signal(false);
 
+  private readonly openEffect = effect(() => {
+    if (this.isOpen() && this.pdfUrl()) {
+      this.loadPDF();
+    }
+  });
+
   readonly scaleToPercentage = computed(() => {
     const roundedScale = Math.round(this.scale() * 100);
     return `${roundedScale}%`;
-  })
-  
+  });
+
+
   private pdfDoc: any = null;
   private renderTask: any = null;
 
-  ngOnInit(): void {
-    if (this.isOpen && this.pdfUrl) {
-      this.loadPDF();
-    }
-  }
 
   async loadPDF(): Promise<void> {
     this.loading.set(true);
     this.error.set('');
 
     try {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-        'pdfjs-dist/build/pdf.worker.min.mjs',
-        import.meta.url
-      ).toString();
-
-      const loadingTask = pdfjsLib.getDocument(this.pdfUrl);
+      console.log('we here');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/assets/pdf.worker.min.mjs';
+      console.log(this.pdfUrl);
+      const loadingTask = pdfjsLib.getDocument(this.pdfUrl());
       this.pdfDoc = await loadingTask.promise;
 
       this.totalPages.set(this.pdfDoc.numPages);
 
       if (this.startPage && this.startPage <= this.pdfDoc.numPages) {
-        this.currentPage.set(this.startPage);
+        this.currentPage.set(this.startPage());
       }
 
       await this.renderPage(this.currentPage());
@@ -181,13 +181,13 @@ export class PdfViewerModalComponent implements OnInit {
       const text = this.pageText();
       if (text) {
         this.isReading.set(true);
-        this.tts.speak(text, false);
+        this.tts.speakFree(text, false);
 
         setTimeout(() => {
           this.isReading.set(false);
         }, text.length * 50);
       } else {
-        this.tts.speak('No text available on this page', true);
+        this.tts.speakFree('No text available on this page', true);
       }
     }
   }

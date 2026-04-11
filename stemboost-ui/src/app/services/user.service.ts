@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 import { User } from './auth.service';
 import { LearningPath } from './learning-path.service';
-import { AccessibilitySettings } from './accessibility.service';
 
 @Injectable({
   providedIn: 'root'
@@ -13,35 +12,35 @@ export class UserService {
   private readonly API_URL = `${environment.apiUrl}/users`;
   private readonly http = inject(HttpClient);
 
-  updateUser(id: string, user: Partial<User>): Observable<User> {
-    return this.http.put<User>(`${this.API_URL}/${id}`, user);
+  updateUser(user: Partial<User>): Observable<User> {
+    return this.http.put<User>(`${this.API_URL}`, user);
   }
 
   deleteUser(id: string): Observable<void> {
     return this.http.delete<void>(`${this.API_URL}/${id}`);
   }
 
-  enrollInPath(userId: string, pathId: number): Observable<void> {
+  enrollInPath(userId: string, pathId: string): Observable<void> {
     return this.http.post<void>(`${this.API_URL}/${userId}/learning-paths/${pathId}`, {});
   }
 
-  unenrollFromPath(userId: string, pathId: number): Observable<void> {
+  unenrollFromPath(userId: string, pathId: string): Observable<void> {
     return this.http.delete<void>(`${this.API_URL}/${userId}/learning-paths/${pathId}`);
   }
 
-  assignMentor(userId: string, mentorId: number): Observable<void> {
+  assignMentor(userId: string, mentorId: string): Observable<void> {
     return this.http.post<void>(`${this.API_URL}/${userId}/mentors/${mentorId}`, {});
   }
 
-  removeMentor(userId: string, mentorId: number): Observable<void> {
+  removeMentor(userId: string, mentorId: string): Observable<void> {
     return this.http.delete<void>(`${this.API_URL}/${userId}/mentors/${mentorId}`);
   }
 
-  applyToOpportunity(userId: string, opportunityId: number): Observable<void> {
+  applyToOpportunity(userId: string, opportunityId: string): Observable<void> {
     return this.http.post<void>(`${this.API_URL}/${userId}/opportunities/${opportunityId}`, {});
   }
 
-  withdrawFromOpportunity(userId: string, opportunityId: number): Observable<void> {
+  withdrawFromOpportunity(userId: string, opportunityId: string): Observable<void> {
     return this.http.delete<void>(`${this.API_URL}/${userId}/opportunities/${opportunityId}`);
   }
 
@@ -49,8 +48,8 @@ export class UserService {
     return this.http.get<LearningPath[]>(`${this.API_URL}/${userId}/recommended-paths`);
   }
 
-  getEnrolledPaths(userId: string): Observable<LearningPath[]> {
-    return this.http.get<LearningPath[]>(`${this.API_URL}/${userId}/enrolled-paths`);
+  getEnrolledPathIds(userId: string): Observable<string[]> {
+    return this.http.get<string[]>(`${this.API_URL}/${userId}/enrolled-paths`);
   }
 
   getCompatibleMentors(userId: string): Observable<any[]> {

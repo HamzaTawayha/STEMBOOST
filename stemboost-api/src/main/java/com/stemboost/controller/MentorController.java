@@ -2,7 +2,9 @@ package com.stemboost.controller;
 
 import com.stemboost.model.Mentor;
 import com.stemboost.service.MentorService;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,15 +13,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/mentors")
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
 public class MentorController {
 
     private final MentorService mentorService;
-
-    @Autowired
-    public MentorController(MentorService mentorService) {
-        this.mentorService = mentorService;
-    }
 
     @GetMapping
     public ResponseEntity<List<Mentor>> getAllMentors() {
@@ -27,10 +24,8 @@ public class MentorController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Mentor> getMentorById(@PathVariable Long id) {
-        return mentorService.getMentorById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<Mentor> getMentorById(@PathVariable String id) {
+        return ResponseEntity.ok(mentorService.findById(id));
     }
 
     @GetMapping("/accessibility-trained")
@@ -50,9 +45,9 @@ public class MentorController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Mentor> updateMentor(@PathVariable Long id, @RequestBody Mentor mentorDetails) {
+    public ResponseEntity<Mentor> updateMentor(@RequestBody Mentor mentorDetails) {
         try {
-            Mentor updatedMentor = mentorService.updateMentor(id, mentorDetails);
+            Mentor updatedMentor = mentorService.updateMentor(mentorDetails);
             return ResponseEntity.ok(updatedMentor);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
@@ -60,7 +55,7 @@ public class MentorController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteMentor(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteMentor(@PathVariable String id) {
         try {
             mentorService.deleteMentor(id);
             return ResponseEntity.noContent().build();
@@ -70,7 +65,7 @@ public class MentorController {
     }
 
     @PostMapping("/{id}/specializations")
-    public ResponseEntity<Void> addSpecialization(@PathVariable Long id, @RequestBody String specialization) {
+    public ResponseEntity<Void> addSpecialization(@PathVariable String id, @RequestBody String specialization) {
         try {
             mentorService.addSpecialization(id, specialization);
             return ResponseEntity.ok().build();
@@ -80,7 +75,7 @@ public class MentorController {
     }
 
     @DeleteMapping("/{id}/specializations/{specialization}")
-    public ResponseEntity<Void> removeSpecialization(@PathVariable Long id, @PathVariable String specialization) {
+    public ResponseEntity<Void> removeSpecialization(@PathVariable String id, @PathVariable String specialization) {
         try {
             mentorService.removeSpecialization(id, specialization);
             return ResponseEntity.ok().build();

@@ -106,7 +106,8 @@ export class AccessibilitySettingsComponent {
 
     this.accessibilityService.save(settings);
 
-    this.userService.updateUser(this.user().id, {
+    this.userService.updateUser({
+      id: this.user().id,
       accessibilitySettings: settings
     })
       .pipe(

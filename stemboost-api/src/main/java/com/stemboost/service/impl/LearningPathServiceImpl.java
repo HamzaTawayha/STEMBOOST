@@ -1,24 +1,30 @@
 package com.stemboost.service.impl;
 
+import com.stemboost.exceptions.EntityNotFoundException;
 import com.stemboost.model.LearningPath;
 import com.stemboost.repository.LearningPathRepository;
 import com.stemboost.service.LearningPathService;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class LearningPathServiceImpl implements LearningPathService {
 
     private final LearningPathRepository learningPathRepository;
 
-    @Autowired
-    public LearningPathServiceImpl(LearningPathRepository learningPathRepository) {
-        this.learningPathRepository = learningPathRepository;
+    @Override
+    @Transactional(readOnly = true)
+    public LearningPath findById(String pathId) {
+        return learningPathRepository.findById(pathId)
+                .orElseThrow(() -> new EntityNotFoundException(pathId));
     }
 
     @Override
@@ -28,9 +34,8 @@ public class LearningPathServiceImpl implements LearningPathService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Optional<LearningPath> getLearningPathById(Long id) {
-        return learningPathRepository.findById(id);
+    public boolean assertExists(String pathId) {
+        return learningPathRepository.existsById(pathId);
     }
 
     @Override
@@ -45,41 +50,32 @@ public class LearningPathServiceImpl implements LearningPathService {
     }
 
     @Override
-    public LearningPath updateLearningPath(Long id, LearningPath pathDetails) {
-        LearningPath path = learningPathRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Learning path not found with id: " + id));
-        
-        path.setTitle(pathDetails.getTitle());
-        path.setDescription(pathDetails.getDescription());
-        path.setDifficultyLevel(pathDetails.getDifficultyLevel());
-        path.setEstimatedDurationHours(pathDetails.getEstimatedDurationHours());
-        path.setCourseGoals(pathDetails.getCourseGoals());
-        path.setDurationWeeks(pathDetails.getDurationWeeks());
-        
+    public LearningPath updateLearningPath(String id, LearningPath pathDetails) {
+        LearningPath path = findById(id);
+
+        BeanUtils.copyProperties(pathDetails, path, "id");
+
         return learningPathRepository.save(path);
     }
 
     @Override
-    public void deleteLearningPath(Long id) {
-        LearningPath path = learningPathRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Learning path not found with id: " + id));
+    public void deleteLearningPath(String id) {
+        LearningPath path = findById(id);
         learningPathRepository.delete(path);
     }
 
     @Override
-    public void addSkillToPath(Long pathId, String skill) {
-        LearningPath path = learningPathRepository.findById(pathId)
-                .orElseThrow(() -> new IllegalArgumentException("Learning path not found"));
-        
+    public void addSkillToPath(String pathId, String skill) {
+        LearningPath path = findById(pathId);
+
         path.addSkill(skill);
         learningPathRepository.save(path);
     }
 
     @Override
-    public void removeSkillFromPath(Long pathId, String skill) {
-        LearningPath path = learningPathRepository.findById(pathId)
-                .orElseThrow(() -> new IllegalArgumentException("Learning path not found"));
-        
+    public void removeSkillFromPath(String pathId, String skill) {
+        LearningPath path = findById(pathId);
+
         path.removeSkill(skill);
         learningPathRepository.save(path);
     }

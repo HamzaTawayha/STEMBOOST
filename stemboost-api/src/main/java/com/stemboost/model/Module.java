@@ -38,6 +38,8 @@ public class Module {
     private String contentType;
     
     private String contentUrl;
+
+    private List<ExamQuestion> examQuestions;
     
     private String pageRange;
 
@@ -95,7 +97,7 @@ public class Module {
         return "VIDEO".equalsIgnoreCase(contentType);
     }
     
-    public boolean isTextContent() {
-        return "TEXT".equalsIgnoreCase(contentType);
+    public boolean isExam() {
+        return "EXAM".equalsIgnoreCase(contentType);
     }
 }

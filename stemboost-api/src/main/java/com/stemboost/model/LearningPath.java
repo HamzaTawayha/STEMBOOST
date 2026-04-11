@@ -17,7 +17,7 @@ import java.util.List;
 public class LearningPath {
 
     @Id
-    private Long id;
+    private String id;
 
     @Setter(AccessLevel.NONE)
     private String title;

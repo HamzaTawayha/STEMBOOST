@@ -7,7 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { TextToSpeechService } from '../../services/text-to-speech.service';
 import { PdfViewerModalComponent } from '../../components/pdf-viewer-modal/pdf-viewer-modal.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, finalize, of } from 'rxjs';
+import { catchError, filter, finalize, map, of, switchMap, throwError } from 'rxjs';
 
 @Component({
   selector: 'app-path-detail',
@@ -36,38 +36,36 @@ export class PathDetailComponent implements OnInit {
   ngOnInit(): void {
     const pathId = this.route.snapshot.paramMap.get('id');
     if (pathId) {
-      this.loadPathDetails(+pathId);
+      this.loadPathDetails(pathId);
     }
   }
 
-  loadPathDetails(pathId: number): void {
+  loadPathDetails(pathId: string): void {
     this.loading.set(true);
     this.error.set('');
 
-    this.pathService.getPathById(pathId)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        catchError(() => {
-          this.error.set('Failed to load learning path');
-          this.tts.speak('Failed to load learning path', true);
-          return of(null);
-        }),
-        finalize(() => this.loading.set(false))
-      )
-      .subscribe(path => {
-        if (path) {
-          this.path.set(path);
-          this.tts.speak(`Loaded ${path.title}. ${path.modules?.length || 0} modules available.`, true);
-          
-          if (this.user()?.id) {
-            this.loadProgress(this.user()!.id, pathId);
-          }
-        }
-      });
+    this.pathService.getAllPaths().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map(paths => paths.find(p => p.id === pathId)),
+      catchError(() => {
+        this.error.set('Failed to load learning path');
+        this.tts.speak('Failed to load learning path', true);
+        return of(null);
+      }),
+      finalize(() => this.loading.set(false))
+    ).subscribe(path => {
+      if (!path) return;
+      this.path.set(path);
+      this.tts.speak(
+        `Loaded ${path.title}. ${path.modules?.length || 0} modules available.`,
+        true
+      );
+      this.loadProgress();
+    })
   }
 
-  loadProgress(userId: string, pathId: number): void {
-    this.progressService.getProgressByUserAndPath(userId, pathId)
+  loadProgress(): void {
+    this.progressService.getProgressByUserAndPath(this.user().id, this.path()!.id)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         catchError(() => of(null))
@@ -87,30 +85,28 @@ export class PathDetailComponent implements OnInit {
   isModuleLocked(module: Module): boolean {
     const currentPath = this.path();
     if (!currentPath?.modules) return false;
-    
+
     const moduleIndex = currentPath.modules.findIndex(m => m.id === module.id);
     if (moduleIndex === 0) return false;
-    
+
     const previousModule = currentPath.modules[moduleIndex - 1];
     return !this.isModuleCompleted(previousModule.id);
   }
 
   toggleModuleComplete(module: Module, event: Event): void {
     event.stopPropagation();
-    
-    if (!this.path()?.id) return;
 
     const isCompleted = this.isModuleCompleted(module.id);
     const action = isCompleted ? 'uncompleteModule' : 'completeModule';
 
-    this.progressService[action](this.user().id, this.path()!.id, module.id)
+    this.progressService[action](this.progress()!.id, module.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updatedProgress) => {
           this.progress.set(updatedProgress);
           this.tts.speak(
-            isCompleted 
-              ? `Unmarked ${module.title} as complete` 
+            isCompleted
+              ? `Unmarked ${module.title} as complete`
               : `Marked ${module.title} as complete`,
             true
           );
@@ -138,7 +134,6 @@ export class PathDetailComponent implements OnInit {
     if (!module.contentUrl) return;
 
     if (module.contentType === 'PDF') {
-      // Open PDF in modal viewer
       this.selectedModule.set(module);
       this.showPdfViewer.set(true);
       this.tts.speak(`Opening ${module.title} in PDF viewer`, true);
@@ -146,7 +141,6 @@ export class PathDetailComponent implements OnInit {
       this.tts.speak(`Opening video for ${module.title}`, true);
       window.open(module.contentUrl, '_blank');
     } else {
-      // For TEXT and LINK types, open in new tab
       window.open(module.contentUrl, '_blank');
     }
   }
@@ -184,10 +178,10 @@ export class PathDetailComponent implements OnInit {
     const locked = this.isModuleLocked(module);
     const completed = this.isModuleCompleted(module.id);
     const status = locked ? 'Locked' : completed ? 'Completed' : 'Available';
-    const content = module.contentUrl 
-      ? `Content: ${module.contentType}${module.pageRange ? ', pages ' + module.pageRange : ''}` 
+    const content = module.contentUrl
+      ? `Content: ${module.contentType}${module.pageRange ? ', pages ' + module.pageRange : ''}`
       : 'No content available';
-    
+
     this.tts.speak(
       `Module ${module.orderIndex}: ${module.title}. ${status}. ${module.description}. ${content}`,
       false

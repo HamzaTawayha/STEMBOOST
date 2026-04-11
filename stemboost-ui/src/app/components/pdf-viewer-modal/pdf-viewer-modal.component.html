@@ -1,148 +1,122 @@
-@if (isOpen) {
-  <div
-    class="modal-overlay"
-    (click)="onClose()"
-    (keydown)="onKeydown($event)"
-    tabindex="0"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="pdf-viewer-title">
+@if (isOpen()) {
+<div class="modal-overlay" (click)="onClose()" (keydown)="onKeydown($event)" tabindex="0" role="dialog"
+  aria-modal="true" aria-labelledby="pdf-viewer-title">
 
-    <div class="modal-content" (click)="$event.stopPropagation()">
-      <header class="modal-header">
-        <div class="header-info">
-          <h2 id="pdf-viewer-title">
-            {{ module?.title || 'PDF Viewer' }}
-          </h2>
-          @if (module && module.pageRange) {
-            <span class="page-range-badge">Pages {{ module.pageRange }}</span>
-          }
-        </div>
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      @if (module(); as m) {
+      <div class="header-info">
+        <h2 id="pdf-viewer-title">
+          {{ m.title || 'PDF Viewer' }}
+        </h2>
 
-        <button
-          class="close-button"
-          (click)="onClose()"
-          aria-label="Close PDF viewer">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-          </svg>
-        </button>
-      </header>
-
-      @if (loading()) {
-        <div class="loading-container">
-          <div class="spinner"></div>
-          <p>Loading PDF...</p>
-        </div>
+        @if (m.pageRange) {
+        <span class="page-range-badge">
+          Pages {{ m.pageRange }}
+        </span>
+        }
+      </div>
       }
 
-      @if (error()) {
-        <div class="error-container" role="alert">
-          <p>{{ error() }}</p>
-          <button (click)="loadPDF()">Retry</button>
-        </div>
-      }
+      <button class="close-button" (click)="onClose()" aria-label="Close PDF viewer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+        </svg>
+      </button>
+    </header>
 
-      @if (!loading() && !error()) {
-        <div class="viewer-container">
-          <div class="toolbar">
-            <div class="toolbar-group">
-              <button
-                (click)="previousPage()"
-                [disabled]="currentPage() === 1"
-                aria-label="Previous page"
-                title="Previous page (← or PageUp)">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"/>
-                </svg>
-              </button>
-
-              <div class="page-info">
-                <input
-                  type="number"
-                  [value]="currentPage()"
-                  (change)="goToPage(+$any($event.target).value)"
-                  min="1"
-                  [max]="totalPages()"
-                  aria-label="Current page number"
-                  class="page-input">
-                <span class="page-separator">/</span>
-                <span class="total-pages">{{ totalPages() }}</span>
-              </div>
-
-              <button
-                (click)="nextPage()"
-                [disabled]="currentPage() === totalPages()"
-                aria-label="Next page"
-                title="Next page (→ or PageDown)">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"/>
-                </svg>
-              </button>
-            </div>
-
-            <div class="toolbar-group">
-              <button
-                (click)="zoomOut()"
-                [disabled]="scale() <= 0.5"
-                aria-label="Zoom out"
-                title="Zoom out (-)">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M5 10a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1z"/>
-                </svg>
-              </button>
-
-              <span class="zoom-level">{{ scaleToPercentage() }}%</span>
-
-              <button
-                (click)="zoomIn()"
-                [disabled]="scale() >= 3.0"
-                aria-label="Zoom in"
-                title="Zoom in (+)">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"/>
-                </svg>
-              </button>
-
-              <button
-                (click)="resetZoom()"
-                aria-label="Reset zoom"
-                title="Reset zoom (0)">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10 3a7 7 0 100 14 7 7 0 000-14zm0 2a5 5 0 110 10 5 5 0 010-10z"/>
-                </svg>
-              </button>
-            </div>
-
-            <div class="toolbar-group">
-              <button
-                (click)="readCurrentPage()"
-                [class.active]="isReading()"
-                aria-label="Read page aloud"
-                title="Read page aloud (R)">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10 3.75a.75.75 0 00-1.264-.546L5.203 6H2.5A.75.75 0 001.75 6.75v6.5c0 .414.336.75.75.75h2.703l3.533 2.796A.75.75 0 0010 16.25V3.75zM12.5 7.5a.75.75 0 011.5 0v5a.75.75 0 01-1.5 0v-5zm3.25-2a.75.75 0 01.75.75v9a.75.75 0 01-1.5 0v-9a.75.75 0 01.75-.75z"/>
-                </svg>
-                {{ isReading() ? 'Stop' : 'Read' }}
-              </button>
-            </div>
-          </div>
-
-          <div class="canvas-container">
-            <canvas id="pdf-canvas"></canvas>
-          </div>
-        </div>
-      }
-
-      <footer class="modal-footer">
-        <div class="keyboard-shortcuts">
-          <span class="shortcut-label">Keyboard shortcuts:</span>
-          <span class="shortcut">← → Navigate</span>
-          <span class="shortcut">+ - Zoom</span>
-          <span class="shortcut">R Read</span>
-          <span class="shortcut">Esc Close</span>
-        </div>
-      </footer>
+    @if (loading()) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading PDF...</p>
     </div>
+    }
+
+    @if (error()) {
+    <div class="error-container" role="alert">
+      <p>{{ error() }}</p>
+      <button (click)="loadPDF()">Retry</button>
+    </div>
+    }
+
+    @if (!loading() && !error()) {
+    <div class="viewer-container">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button (click)="previousPage()" [disabled]="currentPage() === 1" aria-label="Previous page"
+            title="Previous page (← or PageUp)">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" />
+            </svg>
+          </button>
+
+          <div class="page-info">
+            <input type="number" [value]="currentPage()" (change)="goToPage(+$any($event.target).value)" min="1"
+              [max]="totalPages()" aria-label="Current page number" class="page-input">
+            <span class="page-separator">/</span>
+            <span class="total-pages">{{ totalPages() }}</span>
+          </div>
+
+          <button (click)="nextPage()" [disabled]="currentPage() === totalPages()" aria-label="Next page"
+            title="Next page (→ or PageDown)">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="toolbar-group">
+          <button (click)="zoomOut()" [disabled]="scale() <= 0.5" aria-label="Zoom out" title="Zoom out (-)">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M5 10a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1z" />
+            </svg>
+          </button>
+
+          <span class="zoom-level">{{ scaleToPercentage() }}%</span>
+
+          <button (click)="zoomIn()" [disabled]="scale() >= 3.0" aria-label="Zoom in" title="Zoom in (+)">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" />
+            </svg>
+          </button>
+
+          <button (click)="resetZoom()" aria-label="Reset zoom" title="Reset zoom (0)">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 3a7 7 0 100 14 7 7 0 000-14zm0 2a5 5 0 110 10 5 5 0 010-10z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="toolbar-group">
+          <button (click)="readCurrentPage()" [class.active]="isReading()" aria-label="Read page aloud"
+            title="Read page aloud (R)">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                d="M10 3.75a.75.75 0 00-1.264-.546L5.203 6H2.5A.75.75 0 001.75 6.75v6.5c0 .414.336.75.75.75h2.703l3.533 2.796A.75.75 0 0010 16.25V3.75zM12.5 7.5a.75.75 0 011.5 0v5a.75.75 0 01-1.5 0v-5zm3.25-2a.75.75 0 01.75.75v9a.75.75 0 01-1.5 0v-9a.75.75 0 01.75-.75z" />
+            </svg>
+            {{ isReading() ? 'Stop' : 'Read' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="pdf-canvas"></canvas>
+      </div>
+    </div>
+    }
+
+    <footer class="modal-footer">
+      <div class="keyboard-shortcuts">
+        <span class="shortcut-label">Keyboard shortcuts:</span>
+        <span class="shortcut">← → Navigate</span>
+        <span class="shortcut">+ - Zoom</span>
+        <span class="shortcut">R Read</span>
+        <span class="shortcut">Esc Close</span>
+      </div>
+    </footer>
   </div>
+</div>
 }

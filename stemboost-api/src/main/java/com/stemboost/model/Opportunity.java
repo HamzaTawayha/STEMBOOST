@@ -18,7 +18,7 @@ import java.util.List;
 public class Opportunity {
 
     @Id
-    private Long id;
+    private String id;
 
     @Setter(AccessLevel.NONE)
     private String title;
@@ -34,9 +34,6 @@ public class Opportunity {
 
     private Boolean accessibilitySupported;
     private String accessibilityFeatures;
-
-    @Setter(AccessLevel.NONE)
-    private List<Long> applicantIds = new ArrayList<>();
 
     @Setter(AccessLevel.NONE)
     private List<String> requiredSkills = new ArrayList<>();
@@ -67,22 +64,8 @@ public class Opportunity {
         return accessibilitySupported != null && accessibilitySupported;
     }
 
-    public List<Long> getApplicantIds() {
-        return Collections.unmodifiableList(applicantIds);
-    }
-
     public List<String> getRequiredSkills() {
         return Collections.unmodifiableList(requiredSkills);
-    }
-
-    public void addApplicant(Long learnerId) {
-        if (learnerId != null && !applicantIds.contains(learnerId)) {
-            applicantIds.add(learnerId);
-        }
-    }
-
-    public void removeApplicant(Long learnerId) {
-        applicantIds.remove(learnerId);
     }
 
     public void addRequiredSkill(String skill) {
@@ -116,10 +99,6 @@ public class Opportunity {
 
     public boolean isExpired() {
         return endDate != null && LocalDate.now().isAfter(endDate);
-    }
-
-    public int getApplicantCount() {
-        return applicantIds.size();
     }
 
     public enum OpportunityType {

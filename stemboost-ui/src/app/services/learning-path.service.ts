@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of, tap } from 'rxjs';
 import { environment } from '../environments/environment';
 
 export interface Module {
@@ -18,7 +18,7 @@ export interface Module {
 }
 
 export interface LearningPath {
-  id: number;
+  id: string;
   title: string;
   description: string;
   difficultyLevel: string;
@@ -38,9 +38,20 @@ export interface LearningPath {
 export class LearningPathService {
   private readonly API_URL = `${environment.apiUrl}/learning-paths`;
   private readonly http = inject(HttpClient);
+  private readonly LEARNING_PATH: string = 'learningPaths'
 
   getAllPaths(): Observable<LearningPath[]> {
-    return this.http.get<LearningPath[]>(`${this.API_URL}`);
+    const cached = localStorage.getItem(this.LEARNING_PATH);
+
+    if (cached) {
+      return of(JSON.parse(cached));
+    }
+
+    return this.http.get<LearningPath[]>(this.API_URL).pipe(
+      tap(paths => {
+        localStorage.setItem(this.LEARNING_PATH, JSON.stringify(paths));
+      })
+    );
   }
 
   getPathById(id: number): Observable<LearningPath> {
@@ -61,5 +72,9 @@ export class LearningPathService {
 
   deletePath(id: number): Observable<void> {
     return this.http.delete<void>(`${this.API_URL}/${id}`);
+  }
+
+  clearPaths(): void {
+    localStorage.removeItem(this.LEARNING_PATH);
   }
 }

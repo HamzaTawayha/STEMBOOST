@@ -2,7 +2,9 @@ package com.stemboost.controller;
 
 import com.stemboost.model.Opportunity;
 import com.stemboost.service.OpportunityService;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,15 +13,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/opportunities")
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
 public class OpportunityController {
 
     private final OpportunityService opportunityService;
-
-    @Autowired
-    public OpportunityController(OpportunityService opportunityService) {
-        this.opportunityService = opportunityService;
-    }
 
     @GetMapping
     public ResponseEntity<List<Opportunity>> getAllOpportunities() {
@@ -27,10 +24,8 @@ public class OpportunityController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Opportunity> getOpportunityById(@PathVariable Long id) {
-        return opportunityService.getOpportunityById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<Opportunity> getOpportunityById(@PathVariable String id) {
+        return ResponseEntity.ok(opportunityService.findById(id));
     }
 
     @GetMapping("/accessible")
@@ -55,7 +50,7 @@ public class OpportunityController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Opportunity> updateOpportunity(@PathVariable Long id, @RequestBody Opportunity opportunityDetails) {
+    public ResponseEntity<Opportunity> updateOpportunity(@PathVariable String id, @RequestBody Opportunity opportunityDetails) {
         try {
             Opportunity updatedOpportunity = opportunityService.updateOpportunity(id, opportunityDetails);
             return ResponseEntity.ok(updatedOpportunity);
@@ -65,7 +60,7 @@ public class OpportunityController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteOpportunity(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteOpportunity(@PathVariable String id) {
         try {
             opportunityService.deleteOpportunity(id);
             return ResponseEntity.noContent().build();
@@ -75,7 +70,7 @@ public class OpportunityController {
     }
 
     @PostMapping("/{id}/skills")
-    public ResponseEntity<Void> addRequiredSkill(@PathVariable Long id, @RequestBody String skill) {
+    public ResponseEntity<Void> addRequiredSkill(@PathVariable String id, @RequestBody String skill) {
         try {
             opportunityService.addRequiredSkill(id, skill);
             return ResponseEntity.ok().build();
@@ -85,7 +80,7 @@ public class OpportunityController {
     }
 
     @DeleteMapping("/{id}/skills/{skill}")
-    public ResponseEntity<Void> removeRequiredSkill(@PathVariable Long id, @PathVariable String skill) {
+    public ResponseEntity<Void> removeRequiredSkill(@PathVariable String id, @PathVariable String skill) {
         try {
             opportunityService.removeRequiredSkill(id, skill);
             return ResponseEntity.ok().build();

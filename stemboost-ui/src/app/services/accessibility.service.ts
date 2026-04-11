@@ -33,7 +33,8 @@ export class AccessibilityService {
     }
   }
 
-  save(settings: AccessibilitySettings): void {
+  save(settings: AccessibilitySettings | undefined): void {
+    if (!settings) settings = this.defaultSettings();
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(settings));
     this.apply(settings);
   }

@@ -40,9 +40,7 @@ export class TextToSpeechService {
     });
   }
 
-  speak(text: string, interrupt = false): void {
-    if (!this.enabled() || !text) return;
-
+  speakFree(text: string, interrupt = false): void {
     if (interrupt) {
       this.stop();
     }
@@ -56,6 +54,11 @@ export class TextToSpeechService {
     this.currentUtterance = utterance;
 
     this.synth.speak(utterance);
+  }
+
+  speak(text: string, interrupt = false): void {
+    if (!this.enabled() || !text) return;
+    this.speakFree(text, interrupt);
   }
 
   stop(): void {

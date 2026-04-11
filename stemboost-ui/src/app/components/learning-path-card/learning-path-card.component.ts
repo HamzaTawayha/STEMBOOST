@@ -90,7 +90,7 @@ export class LearningPathCardComponent {
   getDifficultyClass(): string {
     const level = this.path.difficultyLevel?.toLowerCase();
     if (level === 'beginner') return 'difficulty-beginner';
-    if (level === 'intermediate' || level === 'medium') return 'difficulty-intermediate';
+    if (level === 'medum' || level === 'medium') return 'difficulty-medium';
     if (level === 'advanced') return 'difficulty-advanced';
     return '';
   }

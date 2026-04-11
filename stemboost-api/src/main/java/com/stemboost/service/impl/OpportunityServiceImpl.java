@@ -1,9 +1,12 @@
 package com.stemboost.service.impl;
 
+import com.stemboost.exceptions.EntityNotFoundException;
 import com.stemboost.model.Opportunity;
 import com.stemboost.repository.OpportunityRepository;
 import com.stemboost.service.OpportunityService;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,14 +16,10 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class OpportunityServiceImpl implements OpportunityService {
 
     private final OpportunityRepository opportunityRepository;
-
-    @Autowired
-    public OpportunityServiceImpl(OpportunityRepository opportunityRepository) {
-        this.opportunityRepository = opportunityRepository;
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -30,8 +29,9 @@ public class OpportunityServiceImpl implements OpportunityService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Opportunity> getOpportunityById(final Long id) {
-        return opportunityRepository.findById(id);
+    public Opportunity findById(final String id) {
+        return opportunityRepository.findById(id)
+            .orElseThrow(() -> new EntityNotFoundException(id));
     }
 
     @Override
@@ -60,9 +60,8 @@ public class OpportunityServiceImpl implements OpportunityService {
     }
 
     @Override
-    public Opportunity updateOpportunity(Long id, Opportunity opportunityDetails) {
-        Opportunity opportunity = opportunityRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Opportunity not found with id: " + id));
+    public Opportunity updateOpportunity(String id, Opportunity opportunityDetails) {
+        Opportunity opportunity = findById(id);
         
         opportunity.setTitle(opportunityDetails.getTitle());
         opportunity.setDescription(opportunityDetails.getDescription());
@@ -78,25 +77,22 @@ public class OpportunityServiceImpl implements OpportunityService {
     }
 
     @Override
-    public void deleteOpportunity(Long id) {
-        Opportunity opportunity = opportunityRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Opportunity not found with id: " + id));
+    public void deleteOpportunity(String id) {
+        Opportunity opportunity = findById(id);
         opportunityRepository.delete(opportunity);
     }
 
     @Override
-    public void addRequiredSkill(Long opportunityId, String skill) {
-        Opportunity opportunity = opportunityRepository.findById(opportunityId)
-                .orElseThrow(() -> new IllegalArgumentException("Opportunity not found"));
+    public void addRequiredSkill(String opportunityId, String skill) {
+        Opportunity opportunity = findById(opportunityId);
         
         opportunity.addRequiredSkill(skill);
         opportunityRepository.save(opportunity);
     }
 
     @Override
-    public void removeRequiredSkill(Long opportunityId, String skill) {
-        Opportunity opportunity = opportunityRepository.findById(opportunityId)
-                .orElseThrow(() -> new IllegalArgumentException("Opportunity not found"));
+    public void removeRequiredSkill(String opportunityId, String skill) {
+        Opportunity opportunity = findById(opportunityId);
         
         opportunity.removeRequiredSkill(skill);
         opportunityRepository.save(opportunity);

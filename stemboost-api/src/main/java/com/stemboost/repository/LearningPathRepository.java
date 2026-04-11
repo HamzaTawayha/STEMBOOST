@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface LearningPathRepository extends MongoRepository<LearningPath, Long> {
+public interface LearningPathRepository extends MongoRepository<LearningPath, String> {
     List<LearningPath> findByDifficultyLevel(String level);
 }

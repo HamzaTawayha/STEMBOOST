@@ -49,9 +49,9 @@ public class User {
     private String goals;
     private String preferredPacing;
     private AccessibilitySettings accessibilitySettings;
-    private List<Long> learningPathIds = new ArrayList<>();
-    private List<Long> mentorIds = new ArrayList<>();
-    private List<Long> opportunityIds = new ArrayList<>();
+    private List<String> learningPathIds = new ArrayList<>();
+    private List<String> mentorIds = new ArrayList<>();
+    private List<String> opportunityIds = new ArrayList<>();
 
     public User(String name, String email, String password) {
         this.name = name;
@@ -82,19 +82,19 @@ public class User {
         return this.roles.contains("ROLE_ADMIN");
     }
 
-    public List<Long> getLearningPathIds() {
+    public List<String> getLearningPathIds() {
         return learningPathIds != null ? Collections.unmodifiableList(learningPathIds) : Collections.emptyList();
     }
 
-    public List<Long> getMentorIds() {
+    public List<String> getMentorIds() {
         return mentorIds != null ? Collections.unmodifiableList(mentorIds) : Collections.emptyList();
     }
 
-    public List<Long> getOpportunityIds() {
+    public List<String> getOpportunityIds() {
         return opportunityIds != null ? Collections.unmodifiableList(opportunityIds) : Collections.emptyList();
     }
 
-    public void enrollInLearningPath(Long learningPathId) {
+    public void enrollInLearningPath(String learningPathId) {
         if (learningPathId == null) {
             throw new IllegalArgumentException("Learning path ID cannot be null");
         }
@@ -106,13 +106,13 @@ public class User {
         }
     }
 
-    public void unenrollFromLearningPath(Long learningPathId) {
+    public void unenrollFromLearningPath(String learningPathId) {
         if (learningPathIds != null) {
             learningPathIds.remove(learningPathId);
         }
     }
 
-    public void assignMentor(Long mentorId) {
+    public void assignMentor(String mentorId) {
         if (mentorId == null) {
             throw new IllegalArgumentException("Mentor ID cannot be null");
         }
@@ -124,13 +124,13 @@ public class User {
         }
     }
 
-    public void removeMentor(Long mentorId) {
+    public void removeMentor(String mentorId) {
         if (mentorIds != null) {
             mentorIds.remove(mentorId);
         }
     }
 
-    public void applyForOpportunity(Long opportunityId) {
+    public void applyForOpportunity(String opportunityId) {
         if (opportunityId == null) {
             throw new IllegalArgumentException("Opportunity ID cannot be null");
         }
@@ -142,7 +142,7 @@ public class User {
         }
     }
 
-    public void withdrawFromOpportunity(Long opportunityId) {
+    public void withdrawFromOpportunity(String opportunityId) {
         if (opportunityIds != null) {
             opportunityIds.remove(opportunityId);
         }

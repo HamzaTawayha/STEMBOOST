@@ -13,7 +13,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @EqualsAndHashCode(of = {"id", "userId", "learningPathId"})
-@ToString(of = {"id", "userId", "learningPathId", "completedModules", "totalModules"})
+@ToString(of = {"id", "userId", "learningPathId", "completedModuleIds", "totalModules"})
 @Document(collection = "learning_path_progress")
 public class LearningPathProgress {
 
@@ -24,7 +24,6 @@ public class LearningPathProgress {
 
     private Long learningPathId;
 
-    @Setter(AccessLevel.NONE)
     private List<String> completedModuleIds = new ArrayList<>();
 
     private Integer totalModules;
