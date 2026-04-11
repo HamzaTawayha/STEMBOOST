@@ -4,21 +4,21 @@
     <p class="subtitle">Continue your learning journey</p>
   </header>
 
-  @if (loading()) {
+  @if (pathState.loading()) {
   <div class="loading" role="status" aria-live="polite">
     <div class="spinner" aria-hidden="true"></div>
     <p>Loading your learning paths...</p>
   </div>
   }
 
-  @if (error()) {
+  @if (pathState.error()) {
   <div class="error" role="alert" aria-live="assertive">
-    <p>{{ error() }}</p>
-    <button (click)="loadEnrolledPaths()">Try Again</button>
+    <p>{{ pathState.error() }}</p>
+    <button (click)="pathState.loadAllData()">Try Again</button>
   </div>
   }
 
-  @if (!loading() && !error()) {
+  @if (!pathState.loading() && !pathState.error()) {
 
   @if (!hasPaths()) {
   <div class="empty-state" role="status">
@@ -33,19 +33,19 @@
 
   <section class="paths-section" aria-label="Your enrolled learning paths">
     <div class="section-header">
-      <h2>Enrolled Paths ({{ enrolledPaths().length }})</h2>
+      <h2>Enrolled Paths ({{ pathState.enrolledPaths().length }})</h2>
     </div>
 
     <div class="paths-grid" role="list"
-      [attr.aria-label]="'You are enrolled in ' + enrolledPaths().length + ' learning paths'">
+      [attr.aria-label]="'You are enrolled in ' + pathState.enrolledPaths().length + ' learning paths'">
 
-      @for (path of enrolledPaths(); track path.id) {
+      @for (pathWithProgress of pathState.enrolledPaths(); track pathWithProgress.path.id) {
       <div role="listitem">
         <app-learning-path-card 
-          [path]="path" 
+          [path]="pathWithProgress.path" 
           [enrolled]="true" 
-          [progress]="getProgress(path.id)"
-          (unenroll)="onUnenroll($event)"
+          [progress]="pathWithProgress.progress"
+          (unenroll)="openUnenrollModal($event)"
           (viewDetails)="onViewDetails($event)">
         </app-learning-path-card>
       </div>
@@ -65,10 +65,19 @@
 </div>
 
 <div class="sr-only" aria-live="polite" aria-atomic="true">
-  @if (!loading() && hasPaths()) {
+  @if (!pathState.loading() && hasPaths()) {
   <span>
-    You are enrolled in {{ enrolledPaths().length }}
-    learning {{ enrolledPaths().length === 1 ? 'path' : 'paths' }}
+    You are enrolled in {{ pathState.enrolledPaths().length }}
+    learning {{ pathState.enrolledPaths().length === 1 ? 'path' : 'paths' }}
   </span>
   }
 </div>
+
+<app-confirm-modal
+  [isOpen]="showUnenrollModal()"
+  [title]="'Confirm Unenrollment'"
+  [message]="selectedPath() ? 'Are you sure you want to unenroll from ' + selectedPath()!.title + '?' : ''"
+  confirmText="Unenroll"
+  cancelText="Cancel"
+  (confirm)="confirmUnenroll()"
+  (cancel)="cancelUnenroll()" />

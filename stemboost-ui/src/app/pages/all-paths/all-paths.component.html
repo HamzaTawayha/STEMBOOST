@@ -29,21 +29,21 @@
     </div>
   </section>
 
-  @if (loading()) {
+  @if (pathState.loading()) {
   <div class="loading" role="status" aria-live="polite">
     <div class="spinner" aria-hidden="true"></div>
     <p>Loading learning paths...</p>
   </div>
   }
 
-  @if (error()) {
+  @if (pathState.error()) {
   <div class="error" role="alert" aria-live="assertive">
-    <p>{{ error() }}</p>
-    <button (click)="loadData()">Try Again</button>
+    <p>{{ pathState.error() }}</p>
+    <button (click)="pathState.loadAllData()">Try Again</button>
   </div>
   }
 
-  @if (!loading() && !error()) {
+  @if (!pathState.loading() && !pathState.error()) {
   <section class="paths-section" aria-label="Learning paths list">
     @if (filteredPaths().length === 0) {
     <div class="empty-state" role="status">
@@ -56,10 +56,15 @@
     </div>
     } @else {
     <div class="paths-grid" role="list" [attr.aria-label]="filteredPaths().length + ' learning paths available'">
-      @for (path of filteredPaths(); track path.id) {
+      @for (pathWithProgress of filteredPaths(); track pathWithProgress.path.id) {
       <div role="listitem">
-        <app-learning-path-card [path]="path" [enrolled]="isPathEnrolled(path.id)" [progress]="getProgress(path.id)"
-          (enroll)="onEnroll($event)" (unenroll)="openUnenrollModal($event)" (viewDetails)="onViewDetails($event)">
+        <app-learning-path-card 
+          [path]="pathWithProgress.path" 
+          [enrolled]="pathWithProgress.isEnrolled" 
+          [progress]="pathWithProgress.progress"
+          (enroll)="onEnroll($event)" 
+          (unenroll)="openUnenrollModal($event)" 
+          (viewDetails)="onViewDetails($event)">
         </app-learning-path-card>
       </div>
       }
@@ -74,7 +79,7 @@
 </div>
 
 <div class="sr-only" aria-live="polite" aria-atomic="true">
-  @if (!loading() && filteredPaths().length > 0) {
+  @if (!pathState.loading() && filteredPaths().length > 0) {
   <span>
     Showing {{ filteredPaths().length }} learning paths
   </span>

@@ -22,7 +22,7 @@ public class LearningPathProgress {
 
     private String userId;
 
-    private Long learningPathId;
+    private String learningPathId;
 
     private List<String> completedModuleIds = new ArrayList<>();
 
@@ -36,7 +36,7 @@ public class LearningPathProgress {
 
     private Double overallScore;
 
-    public LearningPathProgress(String userId, Long learningPathId, Integer totalModules) {
+    public LearningPathProgress(String userId, String learningPathId, Integer totalModules) {
         this.userId = userId;
         this.learningPathId = learningPathId;
         this.totalModules = totalModules;

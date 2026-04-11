@@ -1,118 +1,66 @@
-import { AfterViewInit, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { AfterViewInit, Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { LearningPathCardComponent } from '../../components/learning-path-card/learning-path-card.component';
-import { LearningPath, LearningPathService } from '../../services/learning-path.service';
-import { UserService } from '../../services/user.service';
-import { AuthService } from '../../services/auth.service';
+import { ConfirmModalComponent } from '../../components/confirm-modal-popup/confirm-modal.component';
+import { LearningPath } from '../../services/learning-path.service';
 import { TextToSpeechService } from '../../services/text-to-speech.service';
-import { LearningPathProgress, LearningPathProgressService } from '../../services/learning-path-progress.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, finalize, map, of, switchMap } from 'rxjs';
+import { LearningPathProgress } from '../../services/learning-path-progress.service';
+import { LearningPathStateService } from '../../services/learning-path-state.service';
 
 @Component({
   selector: 'app-my-paths',
   standalone: true,
-  imports: [CommonModule, LearningPathCardComponent],
+  imports: [CommonModule, LearningPathCardComponent, ConfirmModalComponent],
   templateUrl: './my-paths.component.html',
   styleUrls: ['./my-paths.component.scss']
 })
 export class MyPathsComponent implements AfterViewInit {
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly userService = inject(UserService);
-  private readonly authService = inject(AuthService);
   private readonly tts = inject(TextToSpeechService);
-  private readonly learningPathService = inject(LearningPathService);
-
   private readonly router = inject(Router);
-  private readonly progressService = inject(LearningPathProgressService);
+  readonly pathState = inject(LearningPathStateService);
 
-  readonly enrolledPaths = signal<LearningPath[]>([]);
-  readonly progressMap = signal<Map<string, LearningPathProgress>>(new Map());
-  readonly loading = signal(false);
-  readonly error = signal('');
-  readonly hasPaths = computed(() => this.enrolledPaths().length > 0);
-  readonly user = this.authService.authenticatedUser;
+  readonly showUnenrollModal = signal(false);
+  readonly selectedPath = signal<LearningPath | null>(null);
+  readonly hasPaths = computed(() => this.pathState.enrolledPaths().length > 0);
 
   ngAfterViewInit(): void {
-    this.loadEnrolledPaths();
+    this.pathState.loadAllData();
     this.announcePageLoad();
   }
 
   announcePageLoad(): void {
-    this.tts.speak('My learning paths page loaded. View your enrolled courses.', true);
-  }
-
-  loadEnrolledPaths(): void {
-    this.loading.set(true);
-    this.error.set('');
-
-    this.userService.getEnrolledPathIds(this.user().id).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      switchMap(enrolledIds =>
-        this.learningPathService.getAllPaths().pipe(
-          map(allPaths => ({
-            enrolledIds,
-            enrolledPaths: allPaths.filter(p => enrolledIds.includes(p.id))
-          }))
-        )
-      ),
-      catchError(() => {
-        this.error.set('Failed to load your enrolled paths');
-        this.tts.speak('Failed to load your enrolled paths', true);
-        return of({ enrolledIds: [], enrolledPaths: [] });
-      }),
-      finalize(() => this.loading.set(false))
-    )
-      .subscribe(({ enrolledPaths }) => {
-        this.enrolledPaths.set(enrolledPaths);
-
-        if (enrolledPaths.length) {
-          this.tts.speak(
-            `You are enrolled in ${enrolledPaths.length} learning ${enrolledPaths.length === 1 ? 'path' : 'paths'}`
-          );
-
-          this.loadProgress();
-        }
-      });
-  }
-
-  loadProgress(): void {
-    this.progressService.getAllProgressForUser(this.user().id)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        catchError(() => of([]))
-      )
-      .subscribe(progressList => {
-        const map = new Map<string, LearningPathProgress>();
-        progressList.forEach(p => map.set(p.learningPathId, p));
-        this.progressMap.set(map);
-      });
+    const count = this.pathState.enrolledPaths().length;
+    this.tts.speak(
+      `My learning paths page loaded. You are enrolled in ${count} learning ${count === 1 ? 'path' : 'paths'}.`,
+      true
+    );
   }
 
   getProgress(pathId: string): LearningPathProgress | undefined {
-    return this.progressMap().get(pathId);
+    return this.pathState.getProgress(pathId);
   }
 
-  onUnenroll(path: LearningPath): void {
-    if (!confirm(`Are you sure you want to unenroll from ${path.title}?`)) return;
+  openUnenrollModal(path: LearningPath): void {
+    this.selectedPath.set(path);
+    this.showUnenrollModal.set(true);
+    this.tts.speak(`Are you sure you want to unenroll from ${path.title}?`, true);
+  }
 
-    this.loading.set(true);
-    const originalPaths = this.enrolledPaths();
-    this.enrolledPaths.update(paths => paths.filter(p => p.id !== path.id));
+  cancelUnenroll(): void {
+    this.showUnenrollModal.set(false);
+    this.selectedPath.set(null);
+  }
 
-    this.userService.unenrollFromPath(this.user().id, path.id)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.loading.set(false))
-      )
-      .subscribe({
-        next: () => this.tts.speak(`Unenrolled from ${path.title}`, true),
-        error: () => {
-          this.enrolledPaths.set(originalPaths);
-          this.tts.speak('Failed to unenroll. Please try again.', true);
-        },
-      });
+  confirmUnenroll(): void {
+    const path = this.selectedPath();
+    if (!path) return;
+
+    this.pathState.unenrollFromPath(path.id);
+    this.tts.speak(`Unenrolled from ${path.title}`, true);
+    
+    this.showUnenrollModal.set(false);
+    this.selectedPath.set(null);
   }
 
   onViewDetails(path: LearningPath): void {

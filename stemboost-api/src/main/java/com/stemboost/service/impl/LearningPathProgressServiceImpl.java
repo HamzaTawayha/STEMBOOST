@@ -60,7 +60,7 @@ public class LearningPathProgressServiceImpl implements LearningPathProgressServ
         LocalDateTime currentTime = LocalDateTime.now();
         LearningPathProgress progress = new LearningPathProgress();
         progress.setUserId(userId);
-        progress.setId(pathId);
+        progress.setLearningPathId(pathId);
         progress.setEnrollmentDate(currentTime);
         progress.setTotalModules(totalModules);
         progress.setLastAccessedDate(currentTime);

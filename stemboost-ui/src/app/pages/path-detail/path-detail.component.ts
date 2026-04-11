@@ -46,7 +46,7 @@ export class PathDetailComponent implements OnInit {
 
     this.pathService.getAllPaths().pipe(
       takeUntilDestroyed(this.destroyRef),
-      map(paths => paths.find(p => p.id === pathId)),
+      map(paths => paths.find(p => String(p.id) === pathId)),
       catchError(() => {
         this.error.set('Failed to load learning path');
         this.tts.speak('Failed to load learning path', true);
@@ -54,7 +54,10 @@ export class PathDetailComponent implements OnInit {
       }),
       finalize(() => this.loading.set(false))
     ).subscribe(path => {
-      if (!path) return;
+      if (!path) {
+        this.error.set('Learning path not found');
+        return;
+      }
       this.path.set(path);
       this.tts.speak(
         `Loaded ${path.title}. ${path.modules?.length || 0} modules available.`,
@@ -65,14 +68,23 @@ export class PathDetailComponent implements OnInit {
   }
 
   loadProgress(): void {
-    this.progressService.getProgressByUserAndPath(this.user().id, this.path()!.id)
+    const path = this.path();
+    if (!path) return;
+
+    this.progressService.getProgressByUserAndPath(this.user().id, String(path.id))
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        catchError(() => of(null))
+        catchError(err => {
+          console.log('No progress found for this path, user may not be enrolled yet', err);
+          return of(null);
+        })
       )
       .subscribe(progress => {
         if (progress) {
           this.progress.set(progress);
+          console.log('Progress loaded:', progress);
+        } else {
+          console.log('No progress available');
         }
       });
   }
@@ -96,14 +108,21 @@ export class PathDetailComponent implements OnInit {
   toggleModuleComplete(module: Module, event: Event): void {
     event.stopPropagation();
 
+    const currentProgress = this.progress();
+    if (!currentProgress) {
+      this.tts.speak('Progress not loaded. Please refresh the page.', true);
+      return;
+    }
+
     const isCompleted = this.isModuleCompleted(module.id);
     const action = isCompleted ? 'uncompleteModule' : 'completeModule';
 
-    this.progressService[action](this.progress()!.id, module.id)
+    this.progressService[action](currentProgress.id, module.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updatedProgress) => {
           this.progress.set(updatedProgress);
+          console.log('Progress updated:', updatedProgress);
           this.tts.speak(
             isCompleted
               ? `Unmarked ${module.title} as complete`
@@ -111,7 +130,8 @@ export class PathDetailComponent implements OnInit {
             true
           );
         },
-        error: () => {
+        error: (err) => {
+          console.error('Failed to update progress:', err);
           this.tts.speak('Failed to update progress', true);
         }
       });
