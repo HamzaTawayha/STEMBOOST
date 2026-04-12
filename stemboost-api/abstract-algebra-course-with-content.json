@@ -1,0 +1,268 @@
+{
+  "id": 2,
+  "title": "Foundations of Abstract Algebra I (Accessible STEAM Module)",
+  "description": "This course introduces the foundational structures of abstract algebra through the study of groups and rings, emphasizing conceptual understanding, structural reasoning, and accessibility for blind and visually impaired learners. Students explore algebraic systems through examples drawn from symmetries, congruences, quotient constructions, polynomial arithmetic, and ring structures. The course is based on T. Shaska's 'Lectures in Algebra' and is designed to provide a rigorous yet accessible pathway into modern algebra.",
+  "difficultyLevel": "Medium-Hard",
+  "estimatedDurationHours": 220,
+  "durationWeeks": 8,
+  "courseGoals": "Understand algebraic structures through groups and rings; Develop abstract mathematical reasoning; Learn quotient constructions and homomorphisms; Master foundational concepts for higher algebra and Galois theory",
+  "skills": [
+    "Group Theory",
+    "Ring Theory",
+    "Homomorphisms",
+    "Proof Writing",
+    "Abstract Algebraic Structures"
+  ],
+  "prerequisites": [
+    "Basic algebra and number theory",
+    "Introductory proof techniques",
+    "Elementary linear algebra"
+  ],
+  "learningOutcomes": [
+    "Define and analyze algebraic groups and rings",
+    "Understand subgroup, quotient, and homomorphism constructions",
+    "Apply Sylow theorems in finite group classification",
+    "Work with polynomial rings and factorization domains",
+    "Interpret algebraic structures abstractly and rigorously"
+  ],
+  "modules": [
+    {
+      "id": "module-1",
+      "title": "Fundamentals of Groups",
+      "description": "Introduction to algebraic operations, groups, congruences modulo n, symmetries, permutations, and classical examples.",
+      "orderIndex": 1,
+      "topics": [
+        "Algebraic operations",
+        "Definition of groups",
+        "Congruences modulo n",
+        "Dihedral groups",
+        "Permutations",
+        "Linear groups"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/assets/pdfs/abstract-algebra.pdf",
+      "pageRange": "5-46"
+    },
+    {
+      "id": "module-2",
+      "title": "Subgroups and Homomorphisms",
+      "description": "Subgroups, cyclic groups, homomorphisms, and Lagrange's theorem.",
+      "orderIndex": 2,
+      "topics": [
+        "Subgroups",
+        "Homomorphisms",
+        "Cyclic groups",
+        "Cosets",
+        "Lagrange's theorem"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/assets/pdfs/abstract-algebra.pdf",
+      "pageRange": "47-66"
+    },
+    {
+      "id": "module-3",
+      "title": "Quotient Groups and Isomorphism Theorems",
+      "description": "Normal subgroups, factor groups, isomorphisms, conjugacy classes, and Cayley's theorem.",
+      "orderIndex": 3,
+      "topics": [
+        "Isomorphisms",
+        "Normal subgroups",
+        "Factor groups",
+        "Isomorphism theorems",
+        "Conjugacy classes",
+        "Cayley's theorem"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/assets/pdfs/abstract-algebra.pdf",
+      "pageRange": "67-84"
+    },
+    {
+      "id": "module-4",
+      "title": "Group Actions and Sylow Theory",
+      "description": "Group actions, p-groups, automorphisms, Sylow theorems, and simple groups.",
+      "orderIndex": 4,
+      "topics": [
+        "Group actions",
+        "Orbit-stabilizer ideas",
+        "p-groups",
+        "Automorphisms",
+        "Sylow theorems",
+        "Simple groups"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 25,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/assets/pdfs/abstract-algebra.pdf",
+      "pageRange": "85-118"
+    },
+    {
+      "id": "module-5",
+      "title": "Direct Products and Abelian Groups",
+      "description": "Direct products, finite Abelian groups, free groups, canonical forms.",
+      "orderIndex": 5,
+      "topics": [
+        "Direct products",
+        "Finite Abelian groups",
+        "Free groups",
+        "Canonical decomposition"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 18,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/assets/pdfs/abstract-algebra.pdf",
+      "pageRange": "119-140"
+    },
+    {
+      "id": "module-6",
+      "title": "Introduction to Rings",
+      "description": "Ring axioms, ring homomorphisms, quotient rings, ideals, radicals, fractions.",
+      "orderIndex": 6,
+      "topics": [
+        "Definitions of rings",
+        "Ring homomorphisms",
+        "Quotient rings",
+        "Ideals",
+        "Nilradical",
+        "Jacobson radical"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/assets/pdfs/abstract-algebra.pdf",
+      "pageRange": "147-164"
+    },
+    {
+      "id": "module-7",
+      "title": "Integral Domains, PIDs, and UFDs",
+      "description": "Euclidean domains, principal ideal domains, unique factorization domains.",
+      "orderIndex": 7,
+      "topics": [
+        "Integral domains",
+        "Fields",
+        "Euclidean domains",
+        "PIDs",
+        "UFDs"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 18,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/assets/pdfs/abstract-algebra.pdf",
+      "pageRange": "165-172"
+    },
+    {
+      "id": "module-8",
+      "title": "Polynomial Rings",
+      "description": "Polynomials over rings, irreducibility, symmetric polynomials, discriminants.",
+      "orderIndex": 8,
+      "topics": [
+        "Polynomial rings",
+        "Polynomials over UFDs",
+        "Irreducibility criteria",
+        "Symmetric polynomials",
+        "Discriminants"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 20,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/assets/pdfs/abstract-algebra.pdf",
+      "pageRange": "173-192"
+    },
+    {
+      "id": "module-9",
+      "title": "Local and Noetherian Rings",
+      "description": "Local rings, Noetherian rings, Hilbert basis theorem.",
+      "orderIndex": 9,
+      "topics": [
+        "Local rings",
+        "Noetherian rings",
+        "Hilbert basis theorem"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 14,
+      "isAssessment": false,
+      "contentType": "PDF",
+      "contentUrl": "/assets/pdfs/abstract-algebra.pdf",
+      "pageRange": "193-198"
+    },
+    {
+      "id": "module-10",
+      "title": "Comprehensive Final Examination",
+      "description": "Final examination covering group theory and ring theory concepts from the entire course.",
+      "orderIndex": 10,
+      "topics": [
+        "Exam"
+      ],
+      "learningOutcomes": [],
+      "estimatedDurationHours": 2,
+      "isAssessment": true,
+      "contentType": "EXAM",
+      "examQuestions": [
+        {
+          "question": "A subgroup N of G is normal if:",
+          "choices": {
+            "A": "N contains the identity only",
+            "B": "gN = Ng for all g in G",
+            "C": "N is cyclic",
+            "D": "N is finite"
+          },
+          "answer": "B"
+        },
+        {
+          "question": "Which theorem relates subgroup order to group order?",
+          "choices": {
+            "A": "Sylow Theorem",
+            "B": "Cayley's Theorem",
+            "C": "Lagrange's Theorem",
+            "D": "Noether's Theorem"
+          },
+          "answer": "C"
+        },
+        {
+          "question": "A ring in which every ideal is principal is called:",
+          "choices": {
+            "A": "UFD",
+            "B": "PID",
+            "C": "Field",
+            "D": "Domain"
+          },
+          "answer": "B"
+        },
+        {
+          "question": "A homomorphism preserves:",
+          "choices": {
+            "A": "Only identity",
+            "B": "Only inverses",
+            "C": "Algebraic structure",
+            "D": "Only cardinality"
+          },
+          "answer": "C"
+        },
+        {
+          "question": "A field is:",
+          "choices": {
+            "A": "A ring with no ideals",
+            "B": "A commutative ring where every nonzero element is invertible",
+            "C": "Any finite ring",
+            "D": "Any Abelian group"
+          },
+          "answer": "B"
+        }
+      ],
+      "pageRange": null
+    }
+  ]
+}
