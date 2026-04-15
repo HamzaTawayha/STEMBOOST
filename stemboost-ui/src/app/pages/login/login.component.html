@@ -28,15 +28,16 @@
       <div class="form-group">
         <label for="email">Email</label>
         <input type="email" id="email" [value]="email()" (input)="onEmailChange($any($event.target).value)"
-          placeholder="you@example.com" autocomplete="email" [disabled]="isLoading()" required />
+          (focus)="announceField('Email address')" placeholder="you@example.com" autocomplete="email"
+          [disabled]="isLoading()" required />
       </div>
 
       <div class="form-group">
         <label for="password">Password</label>
         <div class="password-input-wrapper">
           <input [type]="showPassword() ? 'text' : 'password'" id="password" [value]="password()"
-            (input)="onPasswordChange($any($event.target).value)" placeholder="Enter your password"
-            autocomplete="current-password" [disabled]="isLoading()" required />
+            (input)="onPasswordChange($any($event.target).value)" (focus)="announceField('Password')"
+            placeholder="Enter your password" autocomplete="current-password" [disabled]="isLoading()" required />
           <button type="button" class="toggle-password" (click)="togglePasswordVisibility()" [disabled]="isLoading()"
             [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
             @if (showPassword()) {
