@@ -17,7 +17,7 @@ import { catchError, filter, finalize, map, of, switchMap, throwError } from 'rx
   styleUrls: ['./path-detail.component.scss']
 })
 export class PathDetailComponent implements OnInit {
-  private readonly idleDelayMs = 10000;
+  private readonly idleDelayMs = 20000;
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
