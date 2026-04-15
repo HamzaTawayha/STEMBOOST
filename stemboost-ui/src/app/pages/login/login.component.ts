@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { AccessibilityService } from '../../services/accessibility.service';
 
 @Component({
   selector: 'app-login',
@@ -15,12 +16,14 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly accessibilityService = inject(AccessibilityService);
 
   readonly email = signal('');
   readonly password = signal('');
   readonly isLoading = signal(false);
   readonly errorMessage = signal('');
   readonly showPassword = signal(false);
+  readonly textToSpeechEnabled = signal(this.accessibilityService.load().textToSpeech);
 
   isFormValid = computed(() => {
     const emailValue = this.email();
@@ -47,6 +50,17 @@ export class LoginComponent {
 
   togglePasswordVisibility() {
     this.showPassword.update(current => !current);
+  }
+
+  toggleTextToSpeech() {
+    const nextValue = !this.textToSpeechEnabled();
+    const settings = this.accessibilityService.load();
+
+    this.textToSpeechEnabled.set(nextValue);
+    this.accessibilityService.save({
+      ...settings,
+      textToSpeech: nextValue
+    });
   }
 
   onSubmit() {

@@ -1,4 +1,15 @@
 <div class="login-container">
+  <div class="tts-toggle-row">
+    <button type="button" class="tts-toggle" role="switch" [attr.aria-checked]="textToSpeechEnabled()"
+      [class.enabled]="textToSpeechEnabled()" (click)="toggleTextToSpeech()" [disabled]="isLoading()"
+      aria-label="Toggle text to speech">
+      <span class="tts-toggle-track">
+        <span class="tts-toggle-thumb"></span>
+      </span>
+    </button>
+    <span class="tts-toggle-label">Turn on text to speech to have interface feedback read aloud.</span>
+  </div>
+
   <div class="login-card">
     <div class="login-header">
       <div class="logo">

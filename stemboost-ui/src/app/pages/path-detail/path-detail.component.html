@@ -177,4 +177,29 @@
     [module]="selectedModule()"
     (close)="closePdfViewer()">
   </app-pdf-viewer-modal>
+
+  <div class="mentor-chat-dock">
+    @if (showMentorPrompt()) {
+      <div class="mentor-chat-prompt" role="status" aria-live="polite">
+        <button type="button" class="mentor-chat-prompt-close" (click)="dismissMentorPrompt()"
+          aria-label="Dismiss mentor message">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M3.22 3.22a.75.75 0 011.06 0L8 6.94l3.72-3.72a.75.75 0 111.06 1.06L9.06 8l3.72 3.72a.75.75 0 11-1.06 1.06L8 9.06l-3.72 3.72a.75.75 0 11-1.06-1.06L6.94 8 3.22 4.28a.75.75 0 010-1.06z"/>
+          </svg>
+        </button>
+        <p>Having issues? Reach out to your mentor to discuss</p>
+      </div>
+    }
+
+    <button type="button" class="mentor-chat-fab" [class.prompt-active]="showMentorPrompt()"
+      (click)="openMentorChat()" aria-label="Chat with a mentor">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+        <path d="M8 10h8" />
+        <path d="M8 14h5" />
+      </svg>
+      <span class="mentor-chat-label">Mentor</span>
+    </button>
+  </div>
 </div>

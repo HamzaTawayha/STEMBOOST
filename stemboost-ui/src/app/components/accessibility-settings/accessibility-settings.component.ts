@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { debounceTime, finalize } from 'rxjs';
@@ -17,7 +17,7 @@ import { ConfirmModalComponent } from '../confirm-modal-popup/confirm-modal.comp
   templateUrl: './accessibility-settings.component.html',
   styleUrls: ['./accessibility-settings.component.scss']
 })
-export class AccessibilitySettingsComponent {
+export class AccessibilitySettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -43,7 +43,7 @@ export class AccessibilitySettingsComponent {
   });
   readonly c = this.form.controls;
 
-  constructor() {
+  ngOnInit() {
     const settings = this.accessibilityService.load();
 
     this.form.patchValue(settings, { emitEvent: false });

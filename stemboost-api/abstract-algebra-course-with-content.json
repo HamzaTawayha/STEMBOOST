@@ -2,7 +2,7 @@
   "id": 2,
   "title": "Foundations of Abstract Algebra I (Accessible STEAM Module)",
   "description": "This course introduces the foundational structures of abstract algebra through the study of groups and rings, emphasizing conceptual understanding, structural reasoning, and accessibility for blind and visually impaired learners. Students explore algebraic systems through examples drawn from symmetries, congruences, quotient constructions, polynomial arithmetic, and ring structures. The course is based on T. Shaska's 'Lectures in Algebra' and is designed to provide a rigorous yet accessible pathway into modern algebra.",
-  "difficultyLevel": "Medium-Hard",
+  "difficultyLevel": "Advanced",
   "estimatedDurationHours": 220,
   "durationWeeks": 8,
   "courseGoals": "Understand algebraic structures through groups and rings; Develop abstract mathematical reasoning; Learn quotient constructions and homomorphisms; Master foundational concepts for higher algebra and Galois theory",

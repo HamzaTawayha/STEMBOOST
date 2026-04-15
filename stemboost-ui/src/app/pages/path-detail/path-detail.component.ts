@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
+import { Component, HostListener, OnInit, signal, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LearningPath, LearningPathService, Module } from '../../services/learning-path.service';
@@ -17,6 +17,7 @@ import { catchError, filter, finalize, map, of, switchMap, throwError } from 'rx
   styleUrls: ['./path-detail.component.scss']
 })
 export class PathDetailComponent implements OnInit {
+  private readonly idleDelayMs = 10000;
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -32,11 +33,35 @@ export class PathDetailComponent implements OnInit {
   readonly user = this.authService.authenticatedUser;
   readonly showPdfViewer = signal(false);
   readonly selectedModule = signal<Module | null>(null);
+  readonly showMentorPrompt = signal(false);
+
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
+  private hasShownIdlePrompt = false;
 
   ngOnInit(): void {
+    this.scheduleIdlePrompt();
+
     const pathId = this.route.snapshot.paramMap.get('id');
     if (pathId) {
       this.loadPathDetails(pathId);
+    }
+
+    this.destroyRef.onDestroy(() => this.clearIdleTimer());
+  }
+
+  @HostListener('document:mousemove')
+  @HostListener('document:keydown')
+  @HostListener('document:click')
+  @HostListener('document:scroll')
+  @HostListener('document:touchstart')
+  onUserActivity(): void {
+    if (this.showMentorPrompt()) {
+      this.showMentorPrompt.set(false);
+      this.hasShownIdlePrompt = false;
+    }
+
+    if (!this.hasShownIdlePrompt) {
+      this.scheduleIdlePrompt();
     }
   }
 
@@ -170,6 +195,19 @@ export class PathDetailComponent implements OnInit {
     this.selectedModule.set(null);
   }
 
+  openMentorChat(): void {
+    this.showMentorPrompt.set(true);
+    this.hasShownIdlePrompt = false;
+    this.clearIdleTimer();
+    this.tts.speak('Mentor chat is coming soon. Reach out to your mentor to discuss.', true);
+  }
+
+  dismissMentorPrompt(): void {
+    this.showMentorPrompt.set(false);
+    this.hasShownIdlePrompt = false;
+    this.scheduleIdlePrompt();
+  }
+
   getProgressPercentage(): number {
     const prog = this.progress();
     if (!prog || !prog.totalModules) return 0;
@@ -200,5 +238,21 @@ export class PathDetailComponent implements OnInit {
       `Module ${module.orderIndex}: ${module.title}. ${status}. ${module.description}. ${content}`,
       false
     );
+  }
+
+  private scheduleIdlePrompt(): void {
+    this.clearIdleTimer();
+
+    this.idleTimer = setTimeout(() => {
+      this.hasShownIdlePrompt = true;
+      this.showMentorPrompt.set(true);
+    }, this.idleDelayMs);
+  }
+
+  private clearIdleTimer(): void {
+    if (this.idleTimer) {
+      clearTimeout(this.idleTimer);
+      this.idleTimer = null;
+    }
   }
 }
