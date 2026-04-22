@@ -3,8 +3,9 @@ spring:
     name: stemboost-api
   data:
     mongodb:
-      uri: mongodb+srv://glenn:vyDW0OGgnbUNwfoY@stemboost.ulqkgtt.mongodb.net/?appName=stemboost
-      database: stemboost
+      uri: ${MONGODB_URI:mongodb://localhost:27017/stemboost}
+      database: ${MONGODB_DATABASE:stemboost}
+      auto-index-creation: true
 
 server:
   port: 8080
@@ -20,3 +21,6 @@ logging:
 jwt:
   secret: c6a9e60379753aac4fdf4c8a63afd1ca36cccafe3024a4f9b6dde7715d98eb2a
   expiration: 86400000
+
+app:
+  seed-demo-data: ${SEED_DEMO_DATA:true}
